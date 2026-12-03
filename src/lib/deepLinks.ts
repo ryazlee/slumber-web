@@ -12,10 +12,7 @@ export const APP_STORE_URL = 'https://apps.apple.com/app/id6772449516';
 /** Cross-platform download page (App Store + Play). Prefer for general “get the app” links. */
 export const DOWNLOAD_URL = 'https://useslumber.com/download';
 
-/**
- * Play listing / internal testing invite.
- * Marketing UI opens AndroidBetaPopup instead of linking here until the beta opens up.
- */
+/** Play internal-testing invite (Android install CTA). */
 export const PLAY_STORE_URL =
   'https://play.google.com/apps/internaltest/4700340789434908709';
 
@@ -184,38 +181,28 @@ export function buildSchemeUrl(path: string): string {
 }
 
 /**
- * Instagram / Facebook in-app browsers load the landing page fine but treat
- * `slumber://` navigation as a failed page load — skip auto-open and location.replace.
+ * Open the native app via custom scheme.
+ *
+ * Call only from a user gesture. Do not auto-fire or retry — Safari shows
+ * “Open in Slumber?” (or “address is invalid” when the app is missing) on
+ * every attempt, which feels like a confirmation loop and blocks Store taps.
+ *
+ * Installed-app handoff for https invite URLs is Universal Links / App Links;
+ * this is the explicit fallback when the landing page is already showing.
  */
-function openWithHiddenAnchor(schemeUrl: string): void {
-  const anchor = document.createElement('a');
-  anchor.href = schemeUrl;
-  anchor.style.display = 'none';
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-}
-
-/** Best-effort handoff to the native app (Safari often blocks silent redirects). */
 export function tryOpenInApp(schemeUrl: string): void {
   if (isRestrictedInAppBrowser()) {
     escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
     return;
   }
-  openWithHiddenAnchor(schemeUrl);
-  window.setTimeout(() => {
-    window.location.replace(schemeUrl);
-  }, 50);
+  window.location.assign(schemeUrl);
 }
 
-/** Retry a few times — helps when the landing page mounts before Safari allows navigation. */
-export function scheduleAppOpen(schemeUrl: string): () => void {
-  if (isRestrictedInAppBrowser()) return () => {};
-  tryOpenInApp(schemeUrl);
-  const retry1 = window.setTimeout(() => tryOpenInApp(schemeUrl), 400);
-  const retry2 = window.setTimeout(() => tryOpenInApp(schemeUrl), 1200);
-  return () => {
-    window.clearTimeout(retry1);
-    window.clearTimeout(retry2);
-  };
+/**
+ * Captive in-app browsers (IG / FB / etc.) break custom schemes — bounce once
+ * into the system browser so the invite page + Store CTAs work.
+ */
+export function escapeRestrictedInAppBrowserOnce(): void {
+  if (!isRestrictedInAppBrowser()) return;
+  escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
 }

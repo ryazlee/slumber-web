@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   APP_STORE_URL,
+  PLAY_STORE_URL,
   buildSchemeUrl,
+  escapeRestrictedInAppBrowserOnce,
   isAndroidUserAgent,
   isRestrictedInAppBrowser,
-  scheduleAppOpen,
   tryOpenInApp,
 } from '../lib/deepLinks';
 import { detectInAppBrowser } from '../lib/inAppBrowserEscape';
-import AndroidBetaPopup from './AndroidBetaPopup';
 
 export type DeepLinkIntent =
   | 'friend-invite'
@@ -64,21 +64,16 @@ export default function DeepLinkLanding({
   error = null,
   previewEmoji = null,
 }: Props) {
-  const [androidBetaOpen, setAndroidBetaOpen] = useState(false);
   const schemeUrl = buildSchemeUrl(schemePath);
   const previewIcon = previewEmoji?.trim() || INTENT_ICON[intent];
   const preferPlay = isAndroidUserAgent();
   const appStoreLabel = 'Get Slumber on the App Store';
   const playStoreLabel = 'Get Slumber on Google Play';
 
+  // Captive browsers can't complete slumber:// or Store handoff — leave once.
   useEffect(() => {
-    return scheduleAppOpen(schemeUrl);
-  }, [schemeUrl]);
-
-  useEffect(() => {
-    if (loading || isRestrictedInAppBrowser()) return;
-    tryOpenInApp(schemeUrl);
-  }, [loading, schemeUrl]);
+    escapeRestrictedInAppBrowserOnce();
+  }, []);
 
   const inAppBrowser = isRestrictedInAppBrowser();
   const captiveApp = detectInAppBrowser();
@@ -94,14 +89,15 @@ export default function DeepLinkLanding({
     </a>
   );
 
-  const playStoreControl = (
-    <button
-      type="button"
+  const playStoreLink = (
+    <a
+      href={PLAY_STORE_URL}
       className="deeplink-cta-store"
-      onClick={() => setAndroidBetaOpen(true)}
+      target="_blank"
+      rel="noreferrer"
     >
       {playStoreLabel}
-    </button>
+    </a>
   );
 
   return (
@@ -151,15 +147,18 @@ export default function DeepLinkLanding({
         >
           {captiveApp ? 'Continue in Safari' : 'Open in Slumber'}
         </button>
-        {preferPlay ? playStoreControl : appStoreLink}
-        {preferPlay ? appStoreLink : playStoreControl}
+        {preferPlay ? playStoreLink : appStoreLink}
+        {preferPlay ? appStoreLink : playStoreLink}
         <p className="deeplink-cta-hint">
           {captiveApp === 'instagram' ? (
             <>Opening in Safari… If nothing happens, tap <strong>Continue in Safari</strong>.</>
           ) : inAppBrowser ? (
             <>Tap <strong>Continue in Safari</strong> to view this link in your browser.</>
           ) : (
-            <>If nothing happens, tap <strong>Open in Slumber</strong>.</>
+            <>
+              Already have the app? Tap <strong>Open in Slumber</strong>.
+              {' '}New here? Get it on the App Store or Google Play — then open this link again.
+            </>
           )}
         </p>
       </div>
@@ -169,8 +168,6 @@ export default function DeepLinkLanding({
         <span aria-hidden>·</span>
         <Link to="/privacy">Privacy</Link>
       </footer>
-
-      <AndroidBetaPopup open={androidBetaOpen} onClose={() => setAndroidBetaOpen(false)} />
     </main>
   );
 }
