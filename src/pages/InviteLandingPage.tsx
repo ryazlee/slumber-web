@@ -137,12 +137,13 @@ export default function InviteLandingPage() {
 
   if (target.kind === 'friend') {
     const username = friendPreview?.username ? `@${friendPreview.username}` : 'a friend';
+    const failed = !loading && !!error;
     return (
       <DeepLinkLanding
         intent="friend-invite"
-        title={loading ? 'Friend invite' : `Join ${username}`}
-        subtitle={loading ? undefined : 'Add them on Slumber and share sleep with friends.'}
-        meta={loading ? undefined : 'Sleep tracking · challenges · stats'}
+        title={loading ? 'Friend invite' : failed ? 'Invite unavailable' : `Join ${username}`}
+        subtitle={loading || failed ? undefined : 'Add them on Slumber and share sleep with friends.'}
+        meta={loading || failed ? undefined : 'Sleep tracking · challenges · stats'}
         schemePath={target.schemePath}
         loading={loading}
         error={error}

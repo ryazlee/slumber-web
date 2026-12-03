@@ -3,6 +3,8 @@ export type InAppBrowser =
   | 'facebook'
   | 'other';
 
+const ESCAPE_ONCE_KEY = 'slumber.escapedInAppBrowser';
+
 /** Detect captive in-app browsers that break GitHub Pages SPAs and custom schemes. */
 export function detectInAppBrowser(): InAppBrowser | null {
   if (typeof navigator === 'undefined') return null;
@@ -28,17 +30,19 @@ export function currentHttpsUrl(): string {
 /**
  * Ask the host app to open this page in the system browser.
  * Instagram: `instagram://extbrowser/?url=` (handled by the IG app, not the WebView).
- * Facebook: Apple's private `x-safari-https://` scheme.
+ * Android (incl. FB/Messenger): Chrome intent with https fallback.
+ * iOS Facebook: Apple's private `x-safari-https://` scheme.
  */
 export function buildSystemBrowserOpenUrl(httpsUrl: string): string | null {
   const app = detectInAppBrowser();
+  const android = /Android/i.test(navigator.userAgent || '');
+
   if (app === 'instagram') {
     return `instagram://extbrowser/?url=${encodeURIComponent(httpsUrl)}`;
   }
-  if (app === 'facebook') {
-    return `x-safari-${httpsUrl}`;
-  }
-  if (/Android/i.test(navigator.userAgent || '')) {
+
+  // Android first — Facebook/Messenger UA matches before we can use intent://.
+  if (android) {
     try {
       const u = new URL(httpsUrl);
       return (
@@ -49,6 +53,11 @@ export function buildSystemBrowserOpenUrl(httpsUrl: string): string | null {
       return null;
     }
   }
+
+  if (app === 'facebook') {
+    return `x-safari-${httpsUrl}`;
+  }
+
   return null;
 }
 
@@ -74,4 +83,16 @@ export function httpsUrlFromSpaRedirect(location: Location): string {
     return `${location.protocol}//${location.host}${location.pathname.replace(/\/$/, '')}${decoded}${location.hash}`;
   }
   return `${location.protocol}//${location.host}${location.pathname}${location.search}${location.hash}`;
+}
+
+/** One escape attempt per tab — avoids intent:// fallback loops. */
+export function escapeRestrictedInAppBrowserOnce(): boolean {
+  if (!isRestrictedInAppBrowser()) return false;
+  try {
+    if (sessionStorage.getItem(ESCAPE_ONCE_KEY) === '1') return false;
+    sessionStorage.setItem(ESCAPE_ONCE_KEY, '1');
+  } catch {
+    // sessionStorage can be blocked in some webviews — still try once.
+  }
+  return escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
 }

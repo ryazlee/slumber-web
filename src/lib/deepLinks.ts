@@ -5,7 +5,10 @@ import {
   isRestrictedInAppBrowser,
 } from './inAppBrowserEscape';
 
-export { isRestrictedInAppBrowser } from './inAppBrowserEscape';
+export {
+  escapeRestrictedInAppBrowserOnce,
+  isRestrictedInAppBrowser,
+} from './inAppBrowserEscape';
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6772449516';
 
@@ -190,19 +193,21 @@ export function buildSchemeUrl(path: string): string {
  * Installed-app handoff for https invite URLs is Universal Links / App Links;
  * this is the explicit fallback when the landing page is already showing.
  */
-export function tryOpenInApp(schemeUrl: string): void {
+export function tryOpenInApp(schemeUrl: string): boolean {
   if (isRestrictedInAppBrowser()) {
-    escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
-    return;
+    return escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
   }
   window.location.assign(schemeUrl);
+  return true;
 }
 
-/**
- * Captive in-app browsers (IG / FB / etc.) break custom schemes — bounce once
- * into the system browser so the invite page + Store CTAs work.
- */
-export function escapeRestrictedInAppBrowserOnce(): void {
-  if (!isRestrictedInAppBrowser()) return;
-  escapeToSystemBrowser(httpsUrlFromSpaRedirect(window.location));
+/** Copy the current invite URL before Store handoff so the app can reclaim it. */
+export async function copyCurrentInviteUrlForInstall(): Promise<void> {
+  try {
+    const url = httpsUrlFromSpaRedirect(window.location);
+    if (!navigator.clipboard?.writeText) return;
+    await navigator.clipboard.writeText(url);
+  } catch {
+    // Clipboard may be denied — install still works; user can re-open the link.
+  }
 }

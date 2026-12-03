@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   APP_STORE_URL,
   PLAY_STORE_URL,
   buildSchemeUrl,
+  copyCurrentInviteUrlForInstall,
   escapeRestrictedInAppBrowserOnce,
   isAndroidUserAgent,
   isRestrictedInAppBrowser,
@@ -69,6 +70,7 @@ export default function DeepLinkLanding({
   const preferPlay = isAndroidUserAgent();
   const appStoreLabel = 'Get Slumber on the App Store';
   const playStoreLabel = 'Get Slumber on Google Play';
+  const [showInstallHint, setShowInstallHint] = useState(false);
 
   // Captive browsers can't complete slumber:// or Store handoff — leave once.
   useEffect(() => {
@@ -77,6 +79,24 @@ export default function DeepLinkLanding({
 
   const inAppBrowser = isRestrictedInAppBrowser();
   const captiveApp = detectInAppBrowser();
+  const needsSafariEscape = inAppBrowser;
+  const primaryLabel = needsSafariEscape
+    ? (captiveApp ? 'Continue in Safari' : 'Open in your browser')
+    : 'Open in Slumber';
+
+  const handleOpen = () => {
+    const opened = tryOpenInApp(schemeUrl);
+    if (!opened) {
+      setShowInstallHint(true);
+      return;
+    }
+    // If the app is missing, Safari alerts and we stay on this page — nudge Store.
+    window.setTimeout(() => setShowInstallHint(true), 1500);
+  };
+
+  const handleStoreClick = () => {
+    void copyCurrentInviteUrlForInstall();
+  };
 
   const appStoreLink = (
     <a
@@ -84,6 +104,7 @@ export default function DeepLinkLanding({
       className="deeplink-cta-store"
       target="_blank"
       rel="noreferrer"
+      onClick={handleStoreClick}
     >
       {appStoreLabel}
     </a>
@@ -95,6 +116,7 @@ export default function DeepLinkLanding({
       className="deeplink-cta-store"
       target="_blank"
       rel="noreferrer"
+      onClick={handleStoreClick}
     >
       {playStoreLabel}
     </a>
@@ -143,21 +165,26 @@ export default function DeepLinkLanding({
         <button
           type="button"
           className="deeplink-cta-primary"
-          onClick={() => tryOpenInApp(schemeUrl)}
+          onClick={handleOpen}
         >
-          {captiveApp ? 'Continue in Safari' : 'Open in Slumber'}
+          {primaryLabel}
         </button>
         {preferPlay ? playStoreLink : appStoreLink}
         {preferPlay ? appStoreLink : playStoreLink}
         <p className="deeplink-cta-hint">
           {captiveApp === 'instagram' ? (
             <>Opening in Safari… If nothing happens, tap <strong>Continue in Safari</strong>.</>
-          ) : inAppBrowser ? (
-            <>Tap <strong>Continue in Safari</strong> to view this link in your browser.</>
+          ) : needsSafariEscape ? (
+            <>Tap <strong>{primaryLabel}</strong> to open this invite in your browser, then get the app.</>
+          ) : showInstallHint ? (
+            <>
+              Don&apos;t have Slumber yet? Get it below — we saved this invite so the app can
+              open it after you install.
+            </>
           ) : (
             <>
               Already have the app? Tap <strong>Open in Slumber</strong>.
-              {' '}New here? Get it on the App Store or Google Play — then open this link again.
+              {' '}New here? Get it on the App Store or Google Play.
             </>
           )}
         </p>
