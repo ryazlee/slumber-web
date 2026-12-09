@@ -5,6 +5,7 @@ import type {
   DataIssueFilters,
   PremiumUserFilters,
   ReportListFilters,
+  SleepSourceFilters,
   UserSearchFilters,
 } from '../lib/admin';
 import type { PaginationFilters } from '../lib/adminPagination';
@@ -78,6 +79,7 @@ export const queryKeys = {
     clubs: (filters: PaginationFilters) => ['admin', 'community', 'clubs', filters] as const,
     clubRoster: (clubId: string) => ['admin', 'community', 'club-roster', clubId] as const,
     dataIssues: (filters: DataIssueFilters) => ['admin', 'data-issues', filters] as const,
+    sleepSources: (filters: SleepSourceFilters) => ['admin', 'sleep-sources', filters] as const,
     userDetail: (userId: string) => ['admin', 'user-detail', userId] as const,
     userConnections: (userId: string) => ['admin', 'user-connections', userId] as const,
     postRaw: (postId: string) => ['admin', 'post-raw', postId] as const,

@@ -57,6 +57,7 @@ import {
   fetchAdminUserConnections,
   fetchCommunityMetrics,
   fetchDataIssues,
+  fetchSleepSources,
   fetchHealthMetrics,
   fetchTopInviters,
   resetUserStreak,
@@ -66,6 +67,7 @@ import {
   type TagDraft,
   type ChallengeListFilters,
   type DataIssueFilters,
+  type SleepSourceFilters,
   type RoleDefinitionDraft,
   type PremiumUserFilters,
   type ReportListFilters,
@@ -651,6 +653,16 @@ export function useDataIssues(filters: DataIssueFilters, enabled = true) {
   return useQuery({
     queryKey: queryKeys.admin.dataIssues(filters),
     queryFn: () => fetchDataIssues(filters),
+    enabled,
+    placeholderData: keepPreviousData,
+    ...adminQueryOptions,
+  });
+}
+
+export function useAdminSleepSources(filters: SleepSourceFilters, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.admin.sleepSources(filters),
+    queryFn: () => fetchSleepSources(filters),
     enabled,
     placeholderData: keepPreviousData,
     ...adminQueryOptions,

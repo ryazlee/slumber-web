@@ -11,6 +11,7 @@ import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
 import AdminSummaryPage from './pages/admin/AdminSummaryPage';
 import AdminDreamsPage from './pages/admin/AdminDreamsPage';
 import AdminPostsPage from './pages/admin/AdminPostsPage';
+import AdminSleepSourcesPage from './pages/admin/AdminSleepSourcesPage';
 import AdminTagUsagePage from './pages/admin/AdminTagUsagePage';
 import AdminPremiumPage from './pages/admin/AdminPremiumPage';
 import AdminNotifyPage from './pages/admin/AdminNotifyPage';
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="tag-usage" element={<AdminTagUsagePage />} />
           <Route path="dreams" element={<AdminDreamsPage />} />
           <Route path="posts" element={<AdminPostsPage />} />
+          <Route path="sleep-sources" element={<AdminSleepSourcesPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="community" element={<AdminCommunityPage />} />

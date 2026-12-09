@@ -472,6 +472,35 @@ export type DataIssueFilters = PaginationFilters & {
   days?: number | null;
 };
 
+export type SleepSourceKind = 'wearable' | 'manual';
+
+export type SleepSourceSortField =
+  | 'source_device'
+  | 'posts_count'
+  | 'users_count'
+  | 'first_seen'
+  | 'last_seen'
+  | 'share';
+
+export type SleepSourceFilters = PaginationFilters & {
+  query?: string;
+  start?: string | null;
+  end?: string | null;
+  kind?: SleepSourceKind | null;
+  sortBy?: SleepSourceSortField;
+  sortDir?: 'asc' | 'desc';
+};
+
+export type SleepSourceRow = {
+  source_device: string;
+  posts_count: number;
+  users_count: number;
+  first_seen: string;
+  last_seen: string;
+  is_manual: boolean;
+  share: number;
+};
+
 export type ChallengeListFilters = PaginationFilters & {
   status?: string | null;
 };
@@ -1486,6 +1515,25 @@ export async function fetchDataIssues(
   });
   if (error) throw error;
   return parsePaginatedResult<DataIssueRow>(data);
+}
+
+export async function fetchSleepSources(
+  filters: SleepSourceFilters = {},
+): Promise<PaginatedResult<SleepSourceRow>> {
+  const pageSize = resolvePageSize(filters.pageSize, filters.limit, 25);
+  const page = filters.page ?? 0;
+  const { data, error } = await supabase.rpc('admin_list_sleep_sources', {
+    p_query: filters.query?.trim() || null,
+    p_limit: pageSize,
+    p_offset: resolvePageOffset(page, pageSize),
+    p_start: filters.start || null,
+    p_end: filters.end || null,
+    p_kind: filters.kind || null,
+    p_sort_by: filters.sortBy ?? 'posts_count',
+    p_sort_dir: filters.sortDir ?? 'desc',
+  });
+  if (error) throw error;
+  return parsePaginatedResult<SleepSourceRow>(data);
 }
 
 export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDetail> {

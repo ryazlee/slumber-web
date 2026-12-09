@@ -24,6 +24,7 @@ export const ADMIN_PAGE_TITLES: Record<string, string> = {
   '/admin/tag-usage': 'Tag usage',
   '/admin/dreams': 'Dreams',
   '/admin/posts': 'Posts',
+  '/admin/sleep-sources': 'Sleep sources',
   '/admin/reports': 'Reports',
   '/admin/users': 'Users',
   '/admin/community': 'Clubs',
@@ -56,6 +57,7 @@ function buildAdminNavGroups(
       items: [
         { to: '/admin/users', label: 'Users' },
         { to: '/admin/posts', label: 'Posts' },
+        { to: '/admin/sleep-sources', label: 'Sleep sources' },
         { to: '/admin/tag-usage', label: 'Tag usage' },
         { to: '/admin/dreams', label: 'Dreams' },
         { to: '/admin/community', label: 'Clubs' },
