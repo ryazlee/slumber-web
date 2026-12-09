@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type GridSortModel } from '@mui/x-data-grid';
-import type { SleepSourceFilters, SleepSourceKind, SleepSourceSortField } from '../../lib/admin';
+import { type GridFilterModel, type GridSortModel } from '@mui/x-data-grid';
+import type {
+  SleepSourceFilters,
+  SleepSourceKind,
+  SleepSourceServerFilter,
+  SleepSourceSortField,
+} from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
@@ -33,6 +38,34 @@ function startDateForSeenWithin(days: SeenWithin): string | null {
   return d.toISOString().slice(0, 10);
 }
 
+function toServerFilter(model: GridFilterModel): SleepSourceServerFilter {
+  const items: SleepSourceServerFilter['items'] = [];
+  for (const item of model.items) {
+    if (!item.field || !item.operator) continue;
+    const operator = String(item.operator);
+    if (operator === 'isEmpty' || operator === 'isNotEmpty') {
+      items.push({ field: item.field, operator, value: null });
+      continue;
+    }
+    if (Array.isArray(item.value)) {
+      const values = item.value.map((value) => String(value).trim()).filter(Boolean);
+      if (values.length === 0) continue;
+      items.push({ field: item.field, operator, value: values });
+      continue;
+    }
+    if (item.value == null || String(item.value).trim() === '') continue;
+    items.push({ field: item.field, operator, value: String(item.value).trim() });
+  }
+  const quick = (model.quickFilterValues ?? [])
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+  return {
+    logic: model.logicOperator === 'or' ? 'or' : 'and',
+    items,
+    quick,
+  };
+}
+
 function sortFromModel(model: GridSortModel): {
   sortBy: SleepSourceSortField;
   sortDir: 'asc' | 'desc';
@@ -53,9 +86,12 @@ export default function AdminSleepSources() {
   const [sortModel, setSortModel] = useState<GridSortModel>([
     { field: 'posts_count', sort: 'desc' },
   ]);
+  const [filterModel, setFilterModel] = useState<GridFilterModel>({ items: [] });
   const searchRef = useRef<HTMLInputElement>(null);
 
   const debouncedQuery = useDebouncedValue(query);
+  const debouncedFilterModel = useDebouncedValue(filterModel);
+  const gridFilter = useMemo(() => toServerFilter(debouncedFilterModel), [debouncedFilterModel]);
   const { sortBy, sortDir } = useMemo(() => sortFromModel(sortModel), [sortModel]);
   const start = useMemo(() => startDateForSeenWithin(seenWithin), [seenWithin]);
 
@@ -66,11 +102,12 @@ export default function AdminSleepSources() {
     end: null,
     sortBy,
     sortDir,
-  }), [debouncedQuery, kind, start, sortBy, sortDir]);
+    gridFilter,
+  }), [debouncedQuery, kind, start, sortBy, sortDir, gridFilter]);
 
   const { paginationModel, setPaginationModel, filters: appliedFilters } = usePaginatedFilters(
     searchFilters,
-    [debouncedQuery, kind, seenWithin, sortBy, sortDir],
+    [debouncedQuery, kind, seenWithin, sortBy, sortDir, gridFilter],
   );
 
   const sourcesQuery = useAdminSleepSources(appliedFilters);
@@ -78,7 +115,15 @@ export default function AdminSleepSources() {
   const total = sourcesQuery.data?.total ?? 0;
   const searching = sourcesQuery.isFetching;
   const error = getOptionalQueryErrorMessage(sourcesQuery.error, 'Could not load sleep sources.');
-  const hasFilters = Boolean(query || kind || seenWithin);
+  const hasColumnFilters = filterModel.items.some((item) => {
+    if (!item.field || !item.operator) return false;
+    if (item.operator === 'isEmpty' || item.operator === 'isNotEmpty') return true;
+    if (Array.isArray(item.value)) return item.value.length > 0;
+    return item.value != null && String(item.value).trim() !== '';
+  });
+  const hasFilters = Boolean(
+    query || kind || seenWithin || hasColumnFilters || (filterModel.quickFilterValues?.length ?? 0) > 0,
+  );
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -88,6 +133,7 @@ export default function AdminSleepSources() {
     setQuery('');
     setKind('');
     setSeenWithin('');
+    setFilterModel({ items: [] });
   };
 
   const columns = useMemo(() => buildSleepSourceColumns(), []);
@@ -96,7 +142,7 @@ export default function AdminSleepSources() {
     <AdminSection
       className="admin-sleep-sources"
       error={error}
-      lead="One row per stored source_device across sleep posts. Search, filter by kind or recent activity, and sort server-side."
+      lead="One row per stored source_device. Search, kind, date, column filters, and column sort all run on the server."
     >
       <AdminFilterBar showReset={hasFilters} onReset={resetFilters}>
         <AdminFilterField label="Kind" htmlFor="sleep-source-kind">
@@ -153,7 +199,7 @@ export default function AdminSleepSources() {
       <AdminListToolbar>
         <AdminTableSummary>
           {pluralCount(total, 'source')}
-          {' · column sort is server-side'}
+          {' · filters and sort run on the server'}
         </AdminTableSummary>
       </AdminListToolbar>
 
@@ -176,9 +222,15 @@ export default function AdminSleepSources() {
         getRowId={(row) => row.source_device}
         loading={searching}
         label="Sleep sources"
+        filterMode="server"
+        filterModel={filterModel}
+        onFilterModelChange={setFilterModel}
         sortingMode="server"
         sortModel={sortModel}
         onSortModelChange={setSortModel}
+        slotProps={{
+          toolbar: { showQuickFilter: false },
+        }}
         serverPagination={{
           rowCount: total,
           paginationModel,

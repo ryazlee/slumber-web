@@ -482,6 +482,17 @@ export type SleepSourceSortField =
   | 'last_seen'
   | 'share';
 
+/** Column-filter model applied in `admin_list_sleep_sources`, not on the current page. */
+export type SleepSourceServerFilter = {
+  logic: 'and' | 'or';
+  items: {
+    field: string;
+    operator: string;
+    value: string | string[] | null;
+  }[];
+  quick: string[];
+};
+
 export type SleepSourceFilters = PaginationFilters & {
   query?: string;
   start?: string | null;
@@ -489,6 +500,7 @@ export type SleepSourceFilters = PaginationFilters & {
   kind?: SleepSourceKind | null;
   sortBy?: SleepSourceSortField;
   sortDir?: 'asc' | 'desc';
+  gridFilter?: SleepSourceServerFilter;
 };
 
 export type SleepSourceRow = {
@@ -1531,6 +1543,7 @@ export async function fetchSleepSources(
     p_kind: filters.kind || null,
     p_sort_by: filters.sortBy ?? 'posts_count',
     p_sort_dir: filters.sortDir ?? 'desc',
+    p_filters: filters.gridFilter ?? { logic: 'and', items: [], quick: [] },
   });
   if (error) throw error;
   return parsePaginatedResult<SleepSourceRow>(data);
