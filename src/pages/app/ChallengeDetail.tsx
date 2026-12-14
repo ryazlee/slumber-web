@@ -14,8 +14,8 @@ import {
 } from '../../hooks/useChallenges';
 import { useFriends } from '../../hooks/useSocial';
 import { buildSplitBarsByUser } from '../../lib/challengeProgressBar';
-import { rankBySleepProgress } from '../../lib/challengeRank';
-import { challengeScheduleChip } from '../../lib/challengeSections';
+import { rankBySleepProgress, sortDrawingRoster } from '../../lib/challengeRank';
+import { challengeHasOfficiallyStarted, challengeScheduleChip } from '../../lib/challengeSections';
 import {
   formatChallengeStatus,
   goalHours,
@@ -105,6 +105,8 @@ export default function ChallengeDetail() {
   const rankedProgress = useMemo(() => {
     const rows = rankBySleepProgress(standings);
 
+    if (challenge?.isDrawing) return sortDrawingRoster(rows);
+
     if (!challenge?.isGroup && currentUserId) {
       return rows.sort((a, b) => {
         if (a.userId === currentUserId) return -1;
@@ -114,7 +116,7 @@ export default function ChallengeDetail() {
     }
 
     return rows;
-  }, [standings, challenge?.isGroup, currentUserId]);
+  }, [standings, challenge?.isDrawing, challenge?.isGroup, currentUserId]);
 
   const boardMentionUsers = useMemo(
     () => (challenge?.participants ?? [])
@@ -151,6 +153,10 @@ export default function ChallengeDetail() {
           : 'Challenge');
   const myProgress = rankedProgress.find((row) => row.userId === currentUserId);
   const accepted = challenge.participants.filter((p) => p.inviteStatus === 'accepted');
+  const drawingGoalsVisible = challenge.isDrawing
+    && challenge.status !== 'cancelled'
+    && challenge.status !== 'declined'
+    && challengeHasOfficiallyStarted(challenge);
   const drawingStatus = summarizeDrawingStatus(challenge, {
     currentUserId,
     accruedMinutes: myProgress?.accruedMinutes ?? 0,
@@ -353,6 +359,9 @@ export default function ChallengeDetail() {
                 {rankedProgress.map((row) => {
                   const split = splitBarByUser.find((s) => s.userId === row.userId);
                   const isMe = row.userId === currentUserId;
+                  const metGoal = drawingGoalsVisible
+                    && row.goalMinutes > 0
+                    && row.accruedMinutes >= row.goalMinutes;
                   return (
                     <ChallengeProgressRow
                       key={row.userId}
@@ -368,6 +377,7 @@ export default function ChallengeDetail() {
                       )}
                       segments={split?.segments ?? []}
                       isMe={isMe}
+                      metGoal={metGoal}
                       place={challenge.isGroup && !challenge.isDrawing ? row.place : null}
                       placeTied={challenge.isGroup && !challenge.isDrawing ? row.tied : false}
                       showPlace={challenge.isGroup && !challenge.isDrawing}

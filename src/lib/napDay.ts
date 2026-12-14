@@ -1,6 +1,10 @@
 import type { SleepSessionData } from './types';
 
 export const NAP_SESSION_MAX_MINUTES = 120;
+/** After 7 AM, pre-noon sleep longer than this is still main sleep. */
+export const MORNING_NAP_MAX_MINUTES = 3 * 60;
+/** 6:00–7:00 AM: fell asleep at dawn, so a 2h+ block is still last night. */
+export const DAWN_BEDTIME_END_MINUTES = 7 * 60;
 export const SPLIT_GAP_THRESHOLD_MINUTES = 90;
 export const MAIN_SLEEP_MIN_MINUTES = 240;
 export const NIGHTTIME_BEDTIME_END_MINUTES = 6 * 60;
@@ -88,6 +92,12 @@ function isLateMorningBedtime(bedtime: string): boolean {
   return mins >= NIGHTTIME_BEDTIME_END_MINUTES && mins < MORNING_WAKE_END_MINUTES;
 }
 
+function isDawnBedtime(bedtime: string): boolean {
+  const mins = parseClockToMinutes(bedtime);
+  if (mins === null) return false;
+  return mins >= NIGHTTIME_BEDTIME_END_MINUTES && mins < DAWN_BEDTIME_END_MINUTES;
+}
+
 function isMorningWake(wakeTime: string): boolean {
   const mins = parseClockToMinutes(wakeTime);
   if (mins === null) return false;
@@ -101,10 +111,12 @@ export function matchesMainSleepPattern(session: SleepSessionData): boolean {
   if (session.asleepMinutes >= MAIN_SLEEP_MIN_MINUTES && isMorningWake(session.wakeTime)) {
     return true;
   }
+  // 6:16–9:41 AM is last night. After 7 AM, only a 3h+ block still is.
   if (
     isLateMorningBedtime(session.bedtime)
     && isMorningWake(session.wakeTime)
     && session.asleepMinutes > NAP_SESSION_MAX_MINUTES
+    && (isDawnBedtime(session.bedtime) || session.asleepMinutes > MORNING_NAP_MAX_MINUTES)
   ) {
     return true;
   }
@@ -115,6 +127,7 @@ function classifyStandaloneIsNap(session: SleepSessionData): boolean {
   if (session.asleepMinutes >= MAIN_SLEEP_MIN_MINUTES) return false;
   if (matchesMainSleepPattern(session)) return false;
   if (isDaytimeWake(session.wakeTime)) return true;
+  if (isLateMorningBedtime(session.bedtime) && isMorningWake(session.wakeTime)) return true;
   return session.asleepMinutes <= NAP_SESSION_MAX_MINUTES;
 }
 

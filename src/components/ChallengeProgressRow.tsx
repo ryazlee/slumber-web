@@ -15,6 +15,8 @@ type Props = {
   totalPct: number;
   segments: ProgressBarSegment[];
   isMe: boolean;
+  /** Wearable total already reached the goal. Green bar and Met label. */
+  metGoal?: boolean;
   place?: number | null;
   placeTied?: boolean;
   showPlace?: boolean;
@@ -29,6 +31,7 @@ export default function ChallengeProgressRow({
   totalPct,
   segments,
   isMe,
+  metGoal = false,
   place,
   placeTied,
   showPlace = false,
@@ -56,12 +59,19 @@ export default function ChallengeProgressRow({
           className="challenge-progress-name"
         />
         <span className="challenge-progress-stats" style={{ color: barColor }}>
+          {metGoal ? <span className="challenge-progress-met">Met</span> : null}
           {formatMins(displayMinutes)}
         </span>
       </div>
       <div className="challenge-progress-bar">
         <div
-          className={`challenge-progress-fill${isMe ? ' challenge-progress-fill--me' : ' challenge-progress-fill--other'}`}
+          className={`challenge-progress-fill${
+            metGoal
+              ? ' challenge-progress-fill--met'
+              : isMe
+                ? ' challenge-progress-fill--me'
+                : ' challenge-progress-fill--other'
+          }`}
           style={{ width: `${Math.max(totalPct, 0)}%` }}
         >
           {segments.slice(0, -1).map((seg) => {

@@ -41,6 +41,25 @@ export function rankBySleepProgress<T extends {
   return ranked;
 }
 
+/** Prize-drawing roster: people who already hit the sleep goal, then hours. */
+export function sortDrawingRoster<T extends {
+  userId: string;
+  accruedMinutes: number;
+  nightsLogged: number;
+  goalMinutes: number;
+}>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    const aMet = a.goalMinutes > 0 && a.accruedMinutes >= a.goalMinutes;
+    const bMet = b.goalMinutes > 0 && b.accruedMinutes >= b.goalMinutes;
+    if (aMet !== bMet) return aMet ? -1 : 1;
+    if (b.accruedMinutes !== a.accruedMinutes) return b.accruedMinutes - a.accruedMinutes;
+    if (b.nightsLogged !== a.nightsLogged) return b.nightsLogged - a.nightsLogged;
+    if (a.userId < b.userId) return -1;
+    if (a.userId > b.userId) return 1;
+    return 0;
+  });
+}
+
 export function formatChallengePlace(place: number, tied = false): string {
   const suffix = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
   return tied ? `T-${place}${suffix}` : `${place}${suffix}`;
