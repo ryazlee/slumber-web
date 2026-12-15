@@ -82,6 +82,10 @@ export type SleepPost = {
   sessionStartedAt?: string;
   sessionEndedAt?: string;
   splitFromPostId?: string;
+  /** ISO time the user marked lights out. */
+  lightsOutAt?: string;
+  /** Seconds from `lightsOutAt` until wearable sleep onset. Zero is a real value. */
+  sleepLatencySeconds?: number;
   /** Accepted sleep buddies — visible on feed/detail for viewers. */
   sleepBuddies?: SleepBuddyProfile[];
   /** Author-only: all non-declined tags including pending. */

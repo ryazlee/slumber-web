@@ -13,6 +13,7 @@ import PostDetailMetrics from './post/PostDetailMetrics';
 import PostDreamBlock from './post/PostDreamBlock';
 import PostVibe from './post/PostVibe';
 import PostStageMetrics from './post/PostStageMetrics';
+import SleepLatencyNote from './post/SleepLatencyNote';
 import PostSocial, { type PostSocialPatch } from './PostSocial';
 import { PostDetailFactors } from './PostTagList';
 import SessionKindChip from './SessionKindChip';
@@ -108,6 +109,13 @@ export default function PostDetailView({
                   <SessionKindChip kind={post.sessionKind} always size="md" />
                 </div>
                 <span className="post-detail-asleep-label">asleep</span>
+                {post.sleepLatencySeconds != null ? (
+                  <SleepLatencyNote
+                    seconds={post.sleepLatencySeconds}
+                    lightsOutAt={post.lightsOutAt}
+                    variant="detail"
+                  />
+                ) : null}
               </div>
               {post.vibe ? <PostVibe vibe={post.vibe} showLabel /> : null}
             </div>

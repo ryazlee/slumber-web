@@ -33,4 +33,6 @@ export const SLEEP_POST_FEED_SELECT = [
   'session_started_at',
   'session_ended_at',
   'split_from_post_id',
+  'lights_out_at',
+  'sleep_latency_seconds',
 ].join(', ');

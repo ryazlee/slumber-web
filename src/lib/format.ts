@@ -18,6 +18,28 @@ export const formatMins = (mins: number): string => {
   return `${h}h ${m}m`;
 };
 
+/** Clock with seconds, e.g. "11:12:08 PM". Locked to en-US like bedtime labels. */
+export const formatClockTimeWithSeconds = (date: Date): string =>
+  date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+
+/** Hours, minutes, and seconds. Zero hour or minute parts are omitted. */
+export const formatDurationSeconds = (totalSeconds: number): string => {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const parts: string[] = [];
+  if (h > 0) parts.push(`${h}h`);
+  if (m > 0) parts.push(`${m}m`);
+  if (s > 0 || parts.length === 0) parts.push(`${s}s`);
+  return parts.join(' ');
+};
+
 export const formatPct = (pct: number): string => {
   const rounded = Math.round(pct * 10) / 10;
   return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;

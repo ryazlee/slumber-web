@@ -53,6 +53,8 @@ export type PostRow = {
   session_started_at?: string | null;
   session_ended_at?: string | null;
   split_from_post_id?: string | null;
+  lights_out_at?: string | null;
+  sleep_latency_seconds?: number | null;
 };
 
 /** Supabase infers `GenericStringError[]` for dynamic `.select()` strings — narrow at the boundary. */
@@ -197,6 +199,8 @@ function mapPostRow(
     sessionStartedAt: row.session_started_at ?? undefined,
     sessionEndedAt: row.session_ended_at ?? undefined,
     splitFromPostId: row.split_from_post_id ?? undefined,
+    lightsOutAt: row.lights_out_at ?? undefined,
+    sleepLatencySeconds: row.sleep_latency_seconds ?? undefined,
   };
 }
 

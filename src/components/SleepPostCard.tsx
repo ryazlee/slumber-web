@@ -13,6 +13,7 @@ import MentionText from './MentionText';
 import PostDreamBlock from './post/PostDreamBlock';
 import PostVibe from './post/PostVibe';
 import PostStageMetrics from './post/PostStageMetrics';
+import SleepLatencyNote from './post/SleepLatencyNote';
 import PostSocial, { type PostSocialPatch } from './PostSocial';
 import SessionKindChip from './SessionKindChip';
 import SessionTimelines from './SessionTimelines';
@@ -104,9 +105,14 @@ export default function SleepPostCard({
       ) : showWearableSleep ? (
         <div className="post-hypno-wrap">
           <div className="post-sleep-hero">
-            <div className="post-sleep-hero-main">
-              <span className="post-sleep-duration">{formatMins(post.asleepMinutes)}</span>
-              <SessionKindChip kind={post.sessionKind} stacked={stacked} />
+            <div className="post-sleep-hero-lead">
+              <div className="post-sleep-hero-main">
+                <span className="post-sleep-duration">{formatMins(post.asleepMinutes)}</span>
+                <SessionKindChip kind={post.sessionKind} stacked={stacked} />
+              </div>
+              {post.sleepLatencySeconds != null ? (
+                <SleepLatencyNote seconds={post.sleepLatencySeconds} variant="card" />
+              ) : null}
             </div>
             {post.vibe ? <PostVibe vibe={post.vibe} /> : null}
           </div>
