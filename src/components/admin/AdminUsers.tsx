@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { type GridRowParams } from '@mui/x-data-grid';
+import { type GridRowParams, type GridSortModel } from '@mui/x-data-grid';
 import type { RecentUserRow, UserSearchFilters } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import { useAdminUserSearch, useHealthMetrics } from '../../hooks/useAdmin';
 import { useAssignableRoles } from '../../hooks/useCatalog';
 import { rangeForPreset } from '../../lib/analyticsRange';
@@ -13,7 +14,6 @@ import AdminDataGrid, { AdminGridSearchField } from './AdminDataGrid';
 import AdminFilterBar, { AdminFilterField } from './AdminFilterBar';
 import AdminGridAction from './AdminGridAction';
 import AdminGridActions from './AdminGridActions';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminListToolbar from './AdminListToolbar';
 import AdminMetricCard from './AdminMetricCard';
 import AdminSection, { AdminTableSummary } from './AdminSection';
@@ -30,6 +30,14 @@ const QUICK_FILTERS: { id: Exclude<QuickFilter, null>; label: string }[] = [
   { id: 'never-posted', label: 'Never posted' },
   { id: 'inactive', label: 'Inactive 14d' },
 ];
+
+const USER_DEFAULT_SORT: GridSortModel = [{ field: 'created_at', sort: 'desc' }];
+const USER_SORT_TYPES: Record<string, AdminGridSortType> = {
+  posts_count: 'number',
+  friends_count: 'number',
+  created_at: 'date',
+  last_activity_at: 'date',
+};
 
 const QUICK_FILTER_LABEL: Record<Exclude<QuickFilter, null>, string> = {
   new: 'users who joined this week',
@@ -82,10 +90,18 @@ export default function AdminUsers() {
     inactiveDays: quickFilter === 'inactive' ? 14 : null,
   }), [debouncedQuery, roleFilter, premiumOnly, debouncedMinPosts, joinedWithin, quickFilter]);
 
-  const { paginationModel, setPaginationModel, filters: appliedFilters } = usePaginatedFilters(
-    searchFilters,
-    [debouncedQuery, roleFilter, premiumOnly, debouncedMinPosts, joinedWithin, quickFilter],
-  );
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-users-v2',
+    defaultSort: USER_DEFAULT_SORT,
+    sortTypes: USER_SORT_TYPES,
+    resetPageDeps: [debouncedQuery, roleFilter, premiumOnly, debouncedMinPosts, joinedWithin, quickFilter],
+  });
+  const appliedFilters = useMemo(() => ({
+    ...searchFilters,
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [searchFilters, grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const rolesQuery = useAssignableRoles();
   const roleOptions = rolesQuery.data ?? getCachedRoleOptions();
@@ -347,8 +363,6 @@ export default function AdminUsers() {
           {pluralCount(usersTotal, 'user')}
           {selectedUser ? ' · click a row to close detail' : ' · click a row for user detail'}
           {' · '}
-          <AdminGridClientFilterHint />
-          {' · '}
           <Link to="/admin/premium">Grant Premium</Link>
         </AdminTableSummary>
       </AdminListToolbar>
@@ -388,13 +402,13 @@ export default function AdminUsers() {
         label="Users"
         onRowClick={handleRowClick}
         getRowClassName={(params) => (params.id === selectedUser?.id ? 'admin-grid-row-editing' : '')}
+        {...grid.gridProps}
         serverPagination={{
           rowCount: usersTotal,
-          paginationModel,
-          onPaginationModelChange: setPaginationModel,
+          paginationModel: grid.paginationModel,
+          onPaginationModelChange: grid.setPaginationModel,
         }}
         initialState={{
-          sorting: { sortModel: [{ field: 'created_at', sort: 'desc' }] },
           columns: { columnVisibilityModel: { id: false } },
         }}
       />

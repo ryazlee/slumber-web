@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridSortModel } from '@mui/x-data-grid';
 import type { AdminClubRow } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import {
   useAdminClubs,
   useCommunityMetrics,
@@ -17,6 +18,14 @@ import AdminSection from './AdminSection';
 import AdminUserLink from './AdminUserLink';
 import { dateColumn } from './dateColumn';
 import { gridActionsColumn, usernameColumn } from './gridColumnHelpers';
+
+const CLUB_DEFAULT_SORT: GridSortModel = [{ field: 'created_at', sort: 'desc' }];
+const CLUB_SORT_TYPES: Record<string, AdminGridSortType> = {
+  member_count: 'number',
+  active_members_7d: 'number',
+  pending_invites: 'number',
+  created_at: 'date',
+};
 
 export default function AdminCommunity() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,8 +45,16 @@ export default function AdminCommunity() {
   };
 
   const metricsQuery = useCommunityMetrics();
-  const { paginationModel: clubPage, setPaginationModel: setClubPage, filters: clubApplied } =
-    usePaginatedFilters({}, []);
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-community-clubs-v2',
+    defaultSort: CLUB_DEFAULT_SORT,
+    sortTypes: CLUB_SORT_TYPES,
+  });
+  const clubApplied = useMemo(() => ({
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const clubsQuery = useAdminClubs(clubApplied);
   const metrics = metricsQuery.data ?? null;
@@ -150,13 +167,11 @@ export default function AdminCommunity() {
         onRowClick={({ row }) => openClub(row.id)}
         getRowClassName={({ row }) => (row.id === clubId ? 'admin-grid-row--selected' : '')}
         sx={{ '& .MuiDataGrid-row': { cursor: 'pointer' } }}
+        {...grid.gridProps}
         serverPagination={{
           rowCount: clubsTotal,
-          paginationModel: clubPage,
-          onPaginationModelChange: setClubPage,
-        }}
-        initialState={{
-          sorting: { sortModel: [{ field: 'created_at', sort: 'desc' }] },
+          paginationModel: grid.paginationModel,
+          onPaginationModelChange: grid.setPaginationModel,
         }}
       />
     </AdminSection>

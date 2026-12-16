@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridSortModel } from '@mui/x-data-grid';
 import type { PremiumUserRow, RecentUserRow } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useAdminDebouncedSearch } from '../../hooks/useAdminDebouncedSearch';
 import { useAdminUserPickerSearch } from '../../hooks/useAdminUserPickerSearch';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import {
   usePremiumMetrics,
   usePremiumUsers,
   useUpdateUserPremium,
 } from '../../hooks/useAdmin';
 import AdminDataGrid, { AdminGridSearchField } from './AdminDataGrid';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminListToolbar from './AdminListToolbar';
 import AdminMetricCard from './AdminMetricCard';
 import AdminFormDialog from './AdminFormDialog';
@@ -20,7 +20,6 @@ import { AdminUserPickerList, AdminUserPickerSearchField } from './AdminUserPick
 import AdminUserLink from './AdminUserLink';
 import { pluralCount, formatNumber } from './format';
 import { buildPremiumSubscriberColumns, premiumMobileSummary } from './premiumGridColumns';
-
 import {
   defaultPremiumUntilDate,
   extendPremiumUntilOneYear,
@@ -28,6 +27,12 @@ import {
   premiumUntilFromDateInput,
   toDateInputValue,
 } from './premiumDateUtils';
+
+const PREMIUM_DEFAULT_SORT: GridSortModel = [{ field: 'premium_until', sort: 'asc' }];
+const PREMIUM_SORT_TYPES: Record<string, AdminGridSortType> = {
+  days_remaining: 'number',
+  premium_until: 'date',
+};
 
 export default function AdminPremium() {
   const [grantOpen, setGrantOpen] = useState(false);
@@ -55,10 +60,18 @@ export default function AdminPremium() {
     query: debouncedSubscriberQuery || undefined,
   }), [debouncedSubscriberQuery]);
 
-  const { paginationModel, setPaginationModel, filters: subscriberFilters } = usePaginatedFilters(
-    subscriberBase,
-    [debouncedSubscriberQuery],
-  );
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-premium-subscribers-v2',
+    defaultSort: PREMIUM_DEFAULT_SORT,
+    sortTypes: PREMIUM_SORT_TYPES,
+    resetPageDeps: [debouncedSubscriberQuery],
+  });
+  const subscriberFilters = useMemo(() => ({
+    ...subscriberBase,
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [subscriberBase, grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const metricsQuery = usePremiumMetrics();
   const subscribersQuery = usePremiumUsers(subscriberFilters);
@@ -321,8 +334,9 @@ export default function AdminPremium() {
         columns={columns}
         loading={subscribersQuery.isFetching}
         rowError={rowError}
-        paginationModel={paginationModel}
-        onPaginationModelChange={setPaginationModel}
+        paginationModel={grid.paginationModel}
+        onPaginationModelChange={grid.setPaginationModel}
+        gridProps={grid.gridProps}
       />
     </AdminSection>
   );
@@ -338,6 +352,7 @@ function AdminSubscribersSection({
   rowError,
   paginationModel,
   onPaginationModelChange,
+  gridProps,
 }: {
   subscribers: PremiumUserRow[];
   subscribersTotal: number;
@@ -348,14 +363,13 @@ function AdminSubscribersSection({
   rowError: string | null;
   paginationModel: { page: number; pageSize: number };
   onPaginationModelChange: (model: { page: number; pageSize: number }) => void;
+  gridProps: ReturnType<typeof useAdminServerGrid>['gridProps'];
 }) {
   return (
     <>
       <AdminListToolbar>
         <AdminTableSummary>
           {pluralCount(subscribersTotal, 'active Premium subscriber', 'active Premium subscribers')}
-          {' · '}
-          <AdminGridClientFilterHint />
         </AdminTableSummary>
       </AdminListToolbar>
 
@@ -378,13 +392,11 @@ function AdminSubscribersSection({
         getRowId={(row) => row.id}
         loading={loading}
         label="Premium subscribers"
+        {...gridProps}
         serverPagination={{
           rowCount: subscribersTotal,
           paginationModel,
           onPaginationModelChange,
-        }}
-        initialState={{
-          sorting: { sortModel: [{ field: 'premium_until', sort: 'asc' }] },
         }}
       />
     </>

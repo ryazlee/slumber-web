@@ -8,6 +8,7 @@ import {
   type PaginationFilters,
 } from './adminPagination';
 import { ADMIN_MIGRATION_HINT, isMissingAdminRpc } from './adminRpc';
+import { adminGridRpcArgs, type AdminServerGridParams } from './adminGridQuery';
 import { supabase } from './supabase';
 
 /** Pre-migration 100 cap on admin_get_recent_posts(p_limit, …). */
@@ -122,7 +123,7 @@ export type DailyActivityRow = {
   active_users: number;
 };
 
-export type UserSearchFilters = PaginationFilters & {
+export type UserSearchFilters = PaginationFilters & AdminServerGridParams & {
   query?: string;
   role?: string | null;
   premiumOnly?: boolean;
@@ -461,7 +462,7 @@ export type RecentPostRow = {
   comments_count: number;
 };
 
-export type AnalyticsFilters = PaginationFilters & {
+export type AnalyticsFilters = PaginationFilters & AdminServerGridParams & {
   start?: string;
   end?: string;
   appVersion?: string | null;
@@ -513,15 +514,17 @@ export type SleepSourceRow = {
   share: number;
 };
 
-export type ChallengeListFilters = PaginationFilters & {
+export type ChallengeListFilters = PaginationFilters & AdminServerGridParams & {
   status?: string | null;
 };
 
+export type ClubListFilters = PaginationFilters & AdminServerGridParams;
+
 export type PaginatedRecentPosts = PaginatedResult<RecentPostRow>;
 
-export type ReportListFilters = PaginationFilters;
+export type ReportListFilters = PaginationFilters & AdminServerGridParams;
 
-export type CatalogListFilters = PaginationFilters;
+export type CatalogListFilters = PaginationFilters & AdminServerGridParams;
 
 export type AdminTagRow = {
   value: string;
@@ -609,6 +612,7 @@ export async function fetchRecentPosts(filters: AnalyticsFilters = {}): Promise<
     p_end: filters.end || null,
     p_app_version: filters.appVersion || null,
     p_user_id: filters.userId || null,
+    ...adminGridRpcArgs(filters),
   };
 
   let result = await supabase.rpc('admin_get_recent_posts', rpcArgs);
@@ -694,6 +698,7 @@ export async function fetchPostReports(
   const { data, error } = await supabase.rpc('admin_get_post_reports', {
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<PostReportRow>(data);
@@ -709,6 +714,7 @@ export async function fetchCommentReports(
   const { data, error } = await supabase.rpc('admin_get_comment_reports', {
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<CommentReportRow>(data);
@@ -816,6 +822,7 @@ export async function fetchAdminTags(
     p_start: filters.start || null,
     p_end: filters.end || null,
     p_app_version: filters.appVersion || null,
+    ...adminGridRpcArgs(filters),
   };
   const result = await supabase.rpc('admin_list_tags', rangedArgs);
   if (result.error) throw result.error;
@@ -882,6 +889,7 @@ export async function searchAdminUsers(
     p_joined_within_days: filters.joinedWithinDays ?? null,
     p_max_posts: filters.maxPosts ?? null,
     p_inactive_days: filters.inactiveDays ?? null,
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<RecentUserRow>(data);
@@ -1046,7 +1054,7 @@ export async function fetchPremiumMetrics(): Promise<PremiumMetrics> {
   return data as PremiumMetrics;
 }
 
-export type PremiumUserFilters = PaginationFilters & {
+export type PremiumUserFilters = PaginationFilters & AdminServerGridParams & {
   query?: string;
 };
 
@@ -1059,6 +1067,7 @@ export async function fetchPremiumUsers(
     p_query: filters.query?.trim() || null,
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<PremiumUserRow>(data);
@@ -1072,6 +1081,7 @@ export async function fetchAdminRoleDefinitions(
   const { data, error } = await supabase.rpc('admin_list_role_definitions', {
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<AdminRoleDefinitionRow>(data);
@@ -1172,19 +1182,21 @@ export async function fetchAdminChallenges(
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
     p_status: filters.status || null,
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<AdminChallengeRow>(data);
 }
 
 export async function fetchAdminClubs(
-  filters: PaginationFilters = {},
+  filters: ClubListFilters = {},
 ): Promise<PaginatedResult<AdminClubRow>> {
   const pageSize = resolvePageSize(filters.pageSize, filters.limit, 25);
   const page = filters.page ?? 0;
   const { data, error } = await supabase.rpc('admin_list_clubs', {
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<AdminClubRow>(data);
@@ -1296,6 +1308,7 @@ export async function fetchAdminSlumberChallenges(
     p_limit: pageSize,
     p_offset: resolvePageOffset(page, pageSize),
     p_status: filters.status || null,
+    ...adminGridRpcArgs(filters),
   });
   if (error) throw error;
   return parsePaginatedResult<AdminSlumberChallengeRow>(data);

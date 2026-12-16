@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { GridSortModel } from '@mui/x-data-grid';
 import type { CommentReportRow, PostReportRow } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { groupCommentReports, groupPostReports } from '../../lib/groupReports';
@@ -12,9 +13,9 @@ import {
   usePostReportsPage,
   usePostReportsQueue,
 } from '../../hooks/useAdmin';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import AdminDataGrid from './AdminDataGrid';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminReportReviewQueue from './AdminReportReviewQueue';
 import AdminSection, { AdminTableSummary } from './AdminSection';
 import AdminTabs from './AdminTabs';
@@ -31,6 +32,18 @@ type View = 'queue' | 'table';
 
 const postColumns = buildPostReportColumns();
 const commentColumns = buildCommentReportColumns();
+const REPORT_DEFAULT_SORT: GridSortModel = [{ field: 'created_at', sort: 'desc' }];
+const REPORT_SORT_TYPES: Record<string, AdminGridSortType> = {
+  author_posts_count: 'number',
+  author_report_count: 'number',
+  post_report_count: 'number',
+  comment_report_count: 'number',
+  created_at: 'date',
+  author_joined: 'date',
+  post_created_at: 'date',
+  post_sleep_date: 'date',
+  comment_created_at: 'date',
+};
 
 export default function AdminReports() {
   const [tab, setTab] = useState<Tab>('posts');
@@ -38,7 +51,17 @@ export default function AdminReports() {
   const [actingKey, setActingKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const { paginationModel, setPaginationModel, filters: tableFilters } = usePaginatedFilters({}, [tab, view]);
+  const grid = useAdminServerGrid({
+    persistKey: `admin-reports-v2-${tab}`,
+    defaultSort: REPORT_DEFAULT_SORT,
+    sortTypes: REPORT_SORT_TYPES,
+    resetModelDeps: [tab],
+  });
+  const tableFilters = useMemo(() => ({
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const postQueueQuery = usePostReportsQueue();
   const commentQueueQuery = useCommentReportsQueue();
@@ -56,7 +79,8 @@ export default function AdminReports() {
 
   const loading = view === 'queue'
     ? (tab === 'posts' ? postQueueQuery.isLoading : commentQueueQuery.isLoading)
-    : (tab === 'posts' ? postTableQuery.isFetching : commentTableQuery.isFetching);
+    : (tab === 'posts' ? postTableQuery.isLoading : commentTableQuery.isLoading);
+  const tableFetching = tab === 'posts' ? postTableQuery.isFetching : commentTableQuery.isFetching;
 
   const queueError = postQueueQuery.error ?? commentQueueQuery.error;
   const tableError = postTableQuery.error ?? commentTableQuery.error;
@@ -159,32 +183,30 @@ export default function AdminReports() {
         </>
       ) : null}
 
-      {!loading && view === 'table' && tableTotal > 0 ? (
+      {view === 'table' && tableTotal > 0 ? (
         <AdminTableSummary>
           {tableTotal} {tab} report{tableTotal === 1 ? '' : 's'}
-          {' · '}
-          <AdminGridClientFilterHint />
         </AdminTableSummary>
       ) : null}
 
-      {!loading && view === 'table' && tableTotal === 0 ? (
+      {view === 'table' && !loading && !tableFetching && tableTotal === 0 ? (
         <p className="admin-muted admin-empty">No {tab} reports yet.</p>
-      ) : !loading && view === 'table' ? (
+      ) : view === 'table' ? (
         <AdminDataGrid
           persistKey={`admin-reports-v2-${tab}`}
           rows={tableRows as PostReportRow[] | CommentReportRow[]}
           columns={columns}
           mobileSummary={tab === 'posts' ? postReportMobileSummary : commentReportMobileSummary}
           getRowId={(row) => row.id}
-          loading={loading}
+          loading={loading || tableFetching}
           label={`${tab} reports`}
+          {...grid.gridProps}
           serverPagination={{
             rowCount: tableTotal,
-            paginationModel,
-            onPaginationModelChange: setPaginationModel,
+            paginationModel: grid.paginationModel,
+            onPaginationModelChange: grid.setPaginationModel,
           }}
           initialState={{
-            sorting: { sortModel: [{ field: 'created_at', sort: 'desc' }] },
             columns: {
               columnVisibilityModel: reportTableColumnVisibility,
             },

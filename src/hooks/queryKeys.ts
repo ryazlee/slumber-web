@@ -3,12 +3,12 @@ import type {
   CatalogListFilters,
   ChallengeListFilters,
   DataIssueFilters,
+  ClubListFilters,
   PremiumUserFilters,
   ReportListFilters,
   SleepSourceFilters,
   UserSearchFilters,
 } from '../lib/admin';
-import type { PaginationFilters } from '../lib/adminPagination';
 
 export const queryKeys = {
   feed: ['feed'] as const,
@@ -76,7 +76,7 @@ export const queryKeys = {
     communityMetrics: ['admin', 'community', 'metrics'] as const,
     challenges: (filters: ChallengeListFilters) => ['admin', 'community', 'challenges', filters] as const,
     slumberChallenges: (filters: ChallengeListFilters) => ['admin', 'slumber-challenges', filters] as const,
-    clubs: (filters: PaginationFilters) => ['admin', 'community', 'clubs', filters] as const,
+    clubs: (filters: ClubListFilters) => ['admin', 'community', 'clubs', filters] as const,
     clubRoster: (clubId: string) => ['admin', 'community', 'club-roster', clubId] as const,
     dataIssues: (filters: DataIssueFilters) => ['admin', 'data-issues', filters] as const,
     sleepSources: (filters: SleepSourceFilters) => ['admin', 'sleep-sources', filters] as const,

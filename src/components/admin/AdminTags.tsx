@@ -3,7 +3,9 @@ import type { FormEvent } from 'react';
 import type { AdminTagRow, TagDraft, TagSuggestionRow } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useAdminCatalogForm } from '../../hooks/useAdminCatalogForm';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
+import type { GridSortModel } from '@mui/x-data-grid';
 import {
   useAdminTagsCatalog,
   useApproveAdminTagSuggestion,
@@ -13,13 +15,17 @@ import {
 import AdminTagSuggestions from './AdminTagSuggestions';
 import { buildAdminTagColumns, tagMobileSummary } from './catalogGridColumns';
 import AdminDataGrid from './AdminDataGrid';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminListToolbar from './AdminListToolbar';
 import AdminSection, { AdminTableSummary } from './AdminSection';
 import AdminTagForm from './AdminTagForm';
 import { pluralCount } from './format';
 
 const EMPTY_DRAFT: TagDraft = { value: '', emoji: '', label: '', sort_order: 0 };
+const TAG_DEFAULT_SORT: GridSortModel = [{ field: 'sort_order', sort: 'asc' }];
+const TAG_SORT_TYPES: Record<string, AdminGridSortType> = {
+  usage_count: 'number',
+  sort_order: 'number',
+};
 
 export default function AdminTags() {
   const {
@@ -36,7 +42,16 @@ export default function AdminTags() {
   } = useAdminCatalogForm(EMPTY_DRAFT);
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
-  const { paginationModel, setPaginationModel, filters: catalogFilters } = usePaginatedFilters({});
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-tags-v2',
+    defaultSort: TAG_DEFAULT_SORT,
+    sortTypes: TAG_SORT_TYPES,
+  });
+  const catalogFilters = useMemo(() => ({
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const tagsQuery = useAdminTagsCatalog(catalogFilters);
   const tags = tagsQuery.data?.rows ?? [];
@@ -138,8 +153,7 @@ export default function AdminTags() {
       >
         <AdminTableSummary>
           {pluralCount(tagsTotal, 'tag')}
-          {' · '}
-          <AdminGridClientFilterHint suffix=" · click Edit to change" />
+          {' · click Edit to change'}
         </AdminTableSummary>
       </AdminListToolbar>
 
@@ -169,13 +183,11 @@ export default function AdminTags() {
           loading={tagsQuery.isFetching}
           label="Tags"
           getRowClassName={(params) => (params.id === editingValue ? 'admin-grid-row-editing' : '')}
+          {...grid.gridProps}
           serverPagination={{
             rowCount: tagsTotal,
-            paginationModel,
-            onPaginationModelChange: setPaginationModel,
-          }}
-          initialState={{
-            sorting: { sortModel: [{ field: 'sort_order', sort: 'asc' }] },
+            paginationModel: grid.paginationModel,
+            onPaginationModelChange: grid.setPaginationModel,
           }}
         />
       ) : null}

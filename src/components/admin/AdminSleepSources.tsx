@@ -10,6 +10,7 @@ import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
 import { useAdminSleepSources } from '../../hooks/useAdmin';
+import { gridFilterFromModel } from '../../lib/adminGridQuery';
 import AdminDataGrid, { AdminGridSearchField } from './AdminDataGrid';
 import AdminFilterBar, { AdminFilterField } from './AdminFilterBar';
 import AdminListToolbar from './AdminListToolbar';
@@ -39,31 +40,8 @@ function startDateForSeenWithin(days: SeenWithin): string | null {
 }
 
 function toServerFilter(model: GridFilterModel): SleepSourceServerFilter {
-  const items: SleepSourceServerFilter['items'] = [];
-  for (const item of model.items) {
-    if (!item.field || !item.operator) continue;
-    const operator = String(item.operator);
-    if (operator === 'isEmpty' || operator === 'isNotEmpty') {
-      items.push({ field: item.field, operator, value: null });
-      continue;
-    }
-    if (Array.isArray(item.value)) {
-      const values = item.value.map((value) => String(value).trim()).filter(Boolean);
-      if (values.length === 0) continue;
-      items.push({ field: item.field, operator, value: values });
-      continue;
-    }
-    if (item.value == null || String(item.value).trim() === '') continue;
-    items.push({ field: item.field, operator, value: String(item.value).trim() });
-  }
-  const quick = (model.quickFilterValues ?? [])
-    .map((value) => String(value).trim())
-    .filter(Boolean);
-  return {
-    logic: model.logicOperator === 'or' ? 'or' : 'and',
-    items,
-    quick,
-  };
+  const filter = gridFilterFromModel(model);
+  return { logic: filter.logic, items: filter.items, quick: filter.quick };
 }
 
 function sortFromModel(model: GridSortModel): {

@@ -139,6 +139,10 @@ export default function AdminDataGrid({
   paginationModel: paginationModelProp,
   onPaginationModelChange: onPaginationModelChangeProp,
   disableColumnSorting: disableColumnSortingProp,
+  filterMode: filterModeProp,
+  sortingMode: sortingModeProp,
+  loading: loadingProp,
+  rows,
   sx,
   slotProps,
   columns,
@@ -152,7 +156,12 @@ export default function AdminDataGrid({
   const [restoredInitialState] = useState(() => {
     const defaults = buildDefaultInitialState(initialState);
     const persisted = loadAdminGridState(persistKey);
-    return mergeGridInitialState(defaults, persisted);
+    const merged = mergeGridInitialState(defaults, persisted);
+    if (!serverPagination) return merged;
+    // Page, sort, and filters are controlled by the server query. Restoring them
+    // from localStorage fights that and refilters the current page on every load.
+    const { pagination: _pagination, filter: _filter, sorting: _sorting, ...rest } = merged;
+    return rest;
   });
 
   const persistState = useCallback(() => {
@@ -182,7 +191,7 @@ export default function AdminDataGrid({
     toolbar: {
       ...slotProps?.toolbar,
       quickFilterProps: {
-        debounceMs: ADMIN_SEARCH_DEBOUNCE_MS,
+        debounceMs: serverPagination ? 0 : ADMIN_SEARCH_DEBOUNCE_MS,
         defaultExpanded: true,
         ...slotProps?.toolbar?.quickFilterProps,
       },
@@ -195,6 +204,8 @@ export default function AdminDataGrid({
   const paginationProps = serverPagination
     ? {
         paginationMode: 'server' as const,
+        filterMode: filterModeProp ?? 'server' as const,
+        sortingMode: sortingModeProp ?? 'server' as const,
         rowCount: serverPagination.rowCount,
         paginationModel: serverPagination.paginationModel,
         onPaginationModelChange: serverPagination.onPaginationModelChange,
@@ -202,24 +213,33 @@ export default function AdminDataGrid({
       }
     : {
         paginationMode: paginationModeProp,
+        filterMode: filterModeProp,
+        sortingMode: sortingModeProp,
         rowCount: rowCountProp,
         paginationModel: paginationModelProp,
         onPaginationModelChange: onPaginationModelChangeProp,
         disableColumnSorting: disableColumnSortingProp,
       };
 
+  const hasRows = Array.isArray(rows) && rows.length > 0;
+  const refreshing = Boolean(loadingProp) && hasRows;
+
   return (
-    <div className="admin-table-wrap admin-data-grid-wrap">
+    <div
+      className={`admin-table-wrap admin-data-grid-wrap${refreshing ? ' admin-data-grid-wrap--refreshing' : ''}`}
+      aria-busy={refreshing || undefined}
+    >
+      {refreshing ? <div className="admin-grid-refresh" role="progressbar" aria-label="Updating table" /> : null}
       {search ? <div className="admin-grid-searchbar">{search}</div> : null}
       <DataGrid
         key={persistKey}
         apiRef={apiRef}
         columns={columns}
+        rows={rows}
         disableRowSelectionOnClick
         autoHeight
         showToolbar
         ignoreDiacritics
-        filterDebounceMs={ADMIN_SEARCH_DEBOUNCE_MS}
         sx={mergedSx}
         slotProps={mergedSlotProps}
         pageSizeOptions={pageSizeOptions}
@@ -228,6 +248,8 @@ export default function AdminDataGrid({
         getRowHeight={getRowHeight}
         {...paginationProps}
         {...props}
+        loading={Boolean(loadingProp) && !hasRows}
+        filterDebounceMs={serverPagination ? 0 : ADMIN_SEARCH_DEBOUNCE_MS}
         density={props.density ?? 'standard'}
       />
     </div>

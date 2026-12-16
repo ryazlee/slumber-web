@@ -3,16 +3,23 @@ import type { FormEvent } from 'react';
 import type { AdminRoleDefinitionRow, RoleDefinitionDraft } from '../../lib/admin';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
 import { useAdminCatalogForm } from '../../hooks/useAdminCatalogForm';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
+import type { GridSortModel } from '@mui/x-data-grid';
 import { useAdminRoleDefinitions, useDeleteAdminRole, useUpsertAdminRole } from '../../hooks/useAdmin';
 import { buildAdminRoleColumns, roleMobileSummary } from './catalogGridColumns';
 import AdminDataGrid from './AdminDataGrid';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminListToolbar from './AdminListToolbar';
 import AdminRoleBatchAdd from './AdminRoleBatchAdd';
 import AdminRoleDefinitionForm from './AdminRoleDefinitionForm';
 import AdminSection, { AdminTableSummary } from './AdminSection';
 import { pluralCount } from './format';
+
+const ROLE_DEFAULT_SORT: GridSortModel = [{ field: 'sort_order', sort: 'asc' }];
+const ROLE_SORT_TYPES: Record<string, AdminGridSortType> = {
+  usage_count: 'number',
+  sort_order: 'number',
+};
 
 const EMPTY_DRAFT: RoleDefinitionDraft = {
   key: '',
@@ -38,7 +45,16 @@ export default function AdminRoles() {
     openCreate,
   } = useAdminCatalogForm(EMPTY_DRAFT);
 
-  const { paginationModel, setPaginationModel, filters: catalogFilters } = usePaginatedFilters({});
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-roles-v3',
+    defaultSort: ROLE_DEFAULT_SORT,
+    sortTypes: ROLE_SORT_TYPES,
+  });
+  const catalogFilters = useMemo(() => ({
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const rolesQuery = useAdminRoleDefinitions(catalogFilters);
   const roles = rolesQuery.data?.rows ?? [];
@@ -131,8 +147,7 @@ export default function AdminRoles() {
       >
         <AdminTableSummary>
           {pluralCount(rolesTotal, 'role')}
-          {' · '}
-          <AdminGridClientFilterHint suffix=" · click Edit to change" />
+          {' · click Edit to change'}
         </AdminTableSummary>
       </AdminListToolbar>
 
@@ -166,13 +181,11 @@ export default function AdminRoles() {
           loading={rolesQuery.isFetching}
           label="Roles"
           getRowClassName={(params) => (params.id === editingKey ? 'admin-grid-row-editing' : '')}
+          {...grid.gridProps}
           serverPagination={{
             rowCount: rolesTotal,
-            paginationModel,
-            onPaginationModelChange: setPaginationModel,
-          }}
-          initialState={{
-            sorting: { sortModel: [{ field: 'sort_order', sort: 'asc' }] },
+            paginationModel: grid.paginationModel,
+            onPaginationModelChange: grid.setPaginationModel,
           }}
         />
       ) : null}

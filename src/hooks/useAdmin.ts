@@ -217,6 +217,7 @@ export function useAdminTagsCatalog(filters: CatalogListFilters = {}) {
   return useQuery({
     queryKey: queryKeys.admin.tags(filters),
     queryFn: () => fetchAdminTags(filters),
+    placeholderData: keepPreviousData,
     ...catalogQueryOptions,
   });
 }
@@ -225,6 +226,7 @@ export function useAdminRoleDefinitions(filters: CatalogListFilters = {}) {
   return useQuery({
     queryKey: queryKeys.admin.roleDefinitions(filters),
     queryFn: () => fetchAdminRoleDefinitions(filters),
+    placeholderData: keepPreviousData,
     ...catalogQueryOptions,
   });
 }
@@ -259,17 +261,23 @@ export function useAdminUserSearch(filters: UserSearchFilters, enabled = true) {
 }
 
 export function useAdminPostsPageData(filters: AnalyticsFilters) {
+  const rangeFilters = useMemo(() => ({
+    start: filters.start,
+    end: filters.end,
+    appVersion: filters.appVersion ?? null,
+  }), [filters.start, filters.end, filters.appVersion]);
+
   const results = useQueries({
     queries: [
       {
-        queryKey: queryKeys.admin.postsPageMetrics(filters),
-        queryFn: () => fetchAnalyticsMetrics(filters),
+        queryKey: queryKeys.admin.postsPageMetrics(rangeFilters),
+        queryFn: () => fetchAnalyticsMetrics(rangeFilters),
         placeholderData: keepPreviousData,
         ...adminQueryOptions,
       },
       {
-        queryKey: queryKeys.admin.postsPageActivity(filters),
-        queryFn: () => fetchDailyActivity(filters),
+        queryKey: queryKeys.admin.postsPageActivity(rangeFilters),
+        queryFn: () => fetchDailyActivity(rangeFilters),
         placeholderData: keepPreviousData,
         ...adminQueryOptions,
       },
@@ -284,7 +292,7 @@ export function useAdminPostsPageData(filters: AnalyticsFilters) {
 
   const [metricsQ, activityQ, postsQ] = results;
   const loading = results.some((r) => r.isLoading && r.data === undefined);
-  const fetching = results.some((r) => r.isFetching);
+  const fetching = metricsQ.isFetching || activityQ.isFetching;
 
   let error: string | null = null;
   if (metricsQ.isError) {
@@ -302,6 +310,7 @@ export function useAdminPostsPageData(filters: AnalyticsFilters) {
     postsTotal: postsQ.data?.total ?? 0,
     loading,
     fetching,
+    postsFetching: postsQ.isFetching,
     error,
   };
 }

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useCallback, useMemo, useState } from 'react';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridSortModel } from '@mui/x-data-grid';
 import type { RecentPostRow } from '../../lib/admin';
 import { formatRangeLabel } from '../../lib/analyticsRange';
 import { useAdmin } from '../../context/AdminContext';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import {
   useAdminPostsPageData,
   useAppVersions,
@@ -14,7 +15,6 @@ import type { AdminAnalyticsScreenProps } from './adminAnalyticsTypes';
 import AdminActivityChart from './AdminActivityChart';
 import AdminAnalyticsFilters from './AdminAnalyticsFilters';
 import AdminDataGrid from './AdminDataGrid';
-import AdminGridClientFilterHint from './AdminGridClientFilterHint';
 import AdminListToolbar from './AdminListToolbar';
 import AdminMetricCard from './AdminMetricCard';
 import AdminPostPreviewDialog from './AdminPostPreviewDialog';
@@ -24,6 +24,20 @@ import AdminUserLink from './AdminUserLink';
 import { buildRecentPostColumns, postMobileSummary } from './postGridColumns';
 
 const POST_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const POST_DEFAULT_SORT: GridSortModel = [{ field: 'created_at', sort: 'desc' }];
+const POST_SORT_TYPES: Record<string, AdminGridSortType> = {
+  sleep_date: 'date',
+  asleep_minutes: 'number',
+  in_bed_minutes: 'number',
+  core_minutes: 'number',
+  deep_minutes: 'number',
+  rem_minutes: 'number',
+  awake_minutes: 'number',
+  kudos_count: 'number',
+  comments_count: 'number',
+  created_at: 'date',
+};
 
 type RawPostTarget = {
   id: string;
@@ -65,16 +79,24 @@ export default function AdminPosts({
     userId,
   }), [range.start, range.end, appVersion, userId]);
 
-  const { paginationModel, setPaginationModel, filters } = usePaginatedFilters(
-    baseFilters,
-    [range.start, range.end, appVersion],
-  );
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-posts-v3',
+    defaultSort: POST_DEFAULT_SORT,
+    sortTypes: POST_SORT_TYPES,
+    resetPageDeps: [range.start, range.end, appVersion, userId],
+  });
+  const filters = useMemo(() => ({
+    ...baseFilters,
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [baseFilters, grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const versionsQuery = useAppVersions();
   const versions = versionsQuery.data ?? [];
   const versionsLoading = versionsQuery.isLoading;
 
-  const { metrics, activity, posts, postsTotal, loading, fetching, error } = useAdminPostsPageData(filters);
+  const { metrics, activity, posts, postsTotal, loading, fetching, postsFetching, error } = useAdminPostsPageData(filters);
   const softDeleteMutation = useAdminSoftDeletePostFromGrid();
 
   const rangeLabel = formatRangeLabel(range);
@@ -206,7 +228,7 @@ export default function AdminPosts({
             {rangeLabel} · {versionLabel}
             {postsTotal > 0
               ? ` · ${postsTotal} post${postsTotal === 1 ? '' : 's'}`
-              + ` · page ${paginationModel.page + 1}`
+              + ` · page ${grid.paginationModel.page + 1}`
               + ` (${posts.length} shown)`
               : ''}
           </AdminTableSummary>
@@ -238,8 +260,6 @@ export default function AdminPosts({
 
           <AdminListToolbar>
             <AdminTableSummary>
-              <AdminGridClientFilterHint fullSentence />
-              {' · '}
               <Link to="/admin/reports">Post reports</Link>
             </AdminTableSummary>
           </AdminListToolbar>
@@ -303,16 +323,17 @@ export default function AdminPosts({
               </div>
             )}
             getRowId={(row) => row.id}
-            loading={loading || fetching || refreshing}
+            loading={postsFetching}
             label="Sleep posts"
             ignoreDiacritics
             localeText={{ noRowsLabel: 'No posts match your filters.' }}
             getEstimatedRowHeight={() => 52}
             getRowHeight={(params) => (expandedRawIds.has(String(params.id)) ? 'auto' : 52)}
+            {...grid.gridProps}
             serverPagination={{
               rowCount: postsTotal,
-              paginationModel,
-              onPaginationModelChange: setPaginationModel,
+              paginationModel: grid.paginationModel,
+              onPaginationModelChange: grid.setPaginationModel,
             }}
             initialState={{
               columns: {

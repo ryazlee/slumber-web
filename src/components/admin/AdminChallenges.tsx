@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridSortModel } from '@mui/x-data-grid';
 import type { AdminChallengeRow } from '../../lib/admin';
 import { formatAdminChallengeTitle } from '../../lib/format';
 import { getOptionalQueryErrorMessage } from '../../lib/queryError';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import {
   useAdminCancelChallenge,
   useAdminChallenges,
@@ -19,6 +20,13 @@ import AdminSection from './AdminSection';
 import AdminUserLink from './AdminUserLink';
 import { AdminStatusPill, gridActionsColumn, usernameColumn } from './gridColumnHelpers';
 import { dateColumn } from './dateColumn';
+
+const CHALLENGE_DEFAULT_SORT: GridSortModel = [{ field: 'created_at', sort: 'desc' }];
+const CHALLENGE_SORT_TYPES: Record<string, AdminGridSortType> = {
+  goal_minutes: 'number',
+  participant_count: 'number',
+  created_at: 'date',
+};
 
 function formatGoalMinutes(minutes: number): string {
   const h = Math.round(minutes / 60);
@@ -56,8 +64,18 @@ export default function AdminChallenges() {
     () => ({ status: statusFilter || null }),
     [statusFilter],
   );
-  const { paginationModel: challengePage, setPaginationModel: setChallengePage, filters: challengeApplied } =
-    usePaginatedFilters(challengeFilters, [statusFilter]);
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-challenges-v2',
+    defaultSort: CHALLENGE_DEFAULT_SORT,
+    sortTypes: CHALLENGE_SORT_TYPES,
+    resetPageDeps: [statusFilter],
+  });
+  const challengeApplied = useMemo(() => ({
+    ...challengeFilters,
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [challengeFilters, grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
 
   const challengesQuery = useAdminChallenges(challengeApplied);
   const metrics = metricsQuery.data ?? null;
@@ -197,13 +215,11 @@ export default function AdminChallenges() {
         getRowId={(row) => row.id}
         loading={challengesQuery.isFetching}
         label="Challenges"
+        {...grid.gridProps}
         serverPagination={{
           rowCount: challengesTotal,
-          paginationModel: challengePage,
-          onPaginationModelChange: setChallengePage,
-        }}
-        initialState={{
-          sorting: { sortModel: [{ field: 'created_at', sort: 'desc' }] },
+          paginationModel: grid.paginationModel,
+          onPaginationModelChange: grid.setPaginationModel,
         }}
       />
     </AdminSection>

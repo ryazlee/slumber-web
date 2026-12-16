@@ -20,7 +20,8 @@ import {
   useStartAdminSlumberChallenge,
   useUpdateAdminSlumberChallenge,
 } from '../../hooks/useAdmin';
-import { usePaginatedFilters } from '../../hooks/usePaginatedFilters';
+import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
+import type { AdminGridSortType } from '../../lib/adminGridQuery';
 import AdminDataGrid from './AdminDataGrid';
 import AdminDateField from './AdminDateField';
 import { isoToLocalDateInput, localDateInputToIso } from './adminDateUtils';
@@ -33,6 +34,11 @@ import { pluralCount } from './format';
 import AdminSection from './AdminSection';
 import AdminUserLink from './AdminUserLink';
 import { AdminStatusPill, gridActionsColumn } from './gridColumnHelpers';
+
+const SLUMBER_SORT_TYPES: Record<string, AdminGridSortType> = {
+  goal_minutes: 'number',
+  participant_count: 'number',
+};
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: '', label: 'All' },
@@ -835,7 +841,18 @@ export default function AdminSlumberChallenges() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const filters = useMemo(() => ({ status: statusFilter || null }), [statusFilter]);
-  const { paginationModel, setPaginationModel, filters: applied } = usePaginatedFilters(filters, [statusFilter]);
+  const grid = useAdminServerGrid({
+    persistKey: 'admin-slumber-races-v1',
+    defaultSort: [],
+    sortTypes: SLUMBER_SORT_TYPES,
+    resetPageDeps: [statusFilter],
+  });
+  const applied = useMemo(() => ({
+    ...filters,
+    page: grid.paginationModel.page,
+    pageSize: grid.paginationModel.pageSize,
+    ...grid.query,
+  }), [filters, grid.paginationModel.page, grid.paginationModel.pageSize, grid.query]);
   const racesQuery = useAdminSlumberChallenges(applied);
   const startMutation = useStartAdminSlumberChallenge();
   const endMutation = useEndAdminSlumberChallenge();
@@ -1039,10 +1056,11 @@ export default function AdminSlumberChallenges() {
         getRowId={(row) => row.id}
         loading={racesQuery.isFetching}
         label="Slumber challenges"
+        {...grid.gridProps}
         serverPagination={{
           rowCount: total,
-          paginationModel,
-          onPaginationModelChange: setPaginationModel,
+          paginationModel: grid.paginationModel,
+          onPaginationModelChange: grid.setPaginationModel,
         }}
       />
       {!racesQuery.isLoading && total === 0 ? (

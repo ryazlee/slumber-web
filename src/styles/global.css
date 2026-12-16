@@ -6126,9 +6126,48 @@ span.admin-mobile-card-title:hover {
 }
 
 .admin-data-grid-wrap .MuiDataGrid-overlay {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   color: var(--text-dim);
   font-size: 14px;
+}
+
+.admin-data-grid-wrap--refreshing {
+  position: relative;
+}
+
+.admin-grid-refresh {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  pointer-events: none;
+}
+
+.admin-grid-refresh::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: var(--accent);
+  animation: admin-grid-refresh 0.9s ease-in-out infinite;
+}
+
+@keyframes admin-grid-refresh {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-grid-refresh::after {
+    animation: none;
+    width: 100%;
+  }
 }
 
 @media (max-width: 900px) {
