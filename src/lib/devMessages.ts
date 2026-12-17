@@ -12,6 +12,8 @@ export type DevThread = {
   last_sender: DevMessageSender;
   last_at: string;
   message_count: number;
+  /** Set when an admin marked this thread read without requiring a reply. */
+  admin_read_at: string | null;
 };
 
 export type DevThreadMessage = {
@@ -26,13 +28,30 @@ function asSender(value: unknown): DevMessageSender {
   return value === 'dev' ? 'dev' : 'user';
 }
 
-/** The app user wrote last, so this thread is waiting on an admin reply. */
-export function isWaitingDevThread(thread: { last_sender: DevMessageSender }): boolean {
-  return thread.last_sender === 'user';
+/**
+ * The app user wrote last, and no admin has read through that message.
+ * A reply (last sender dev) or a read cursor at/after last_at clears it.
+ * A newer user message (last_at after the cursor) is waiting again.
+ */
+export function isWaitingDevThread(thread: {
+  last_sender: DevMessageSender;
+  last_at?: string;
+  admin_read_at?: string | null;
+}): boolean {
+  if (thread.last_sender !== 'user') return false;
+  if (!thread.admin_read_at) return true;
+  const lastMs = Date.parse(thread.last_at ?? '');
+  const readMs = Date.parse(thread.admin_read_at);
+  if (!Number.isFinite(lastMs) || !Number.isFinite(readMs)) return true;
+  return lastMs > readMs;
 }
 
 export function countWaitingDevThreads(
-  threads: readonly { last_sender: DevMessageSender }[],
+  threads: readonly {
+    last_sender: DevMessageSender;
+    last_at?: string;
+    admin_read_at?: string | null;
+  }[],
 ): number {
   return threads.reduce((count, thread) => count + (isWaitingDevThread(thread) ? 1 : 0), 0);
 }
@@ -93,7 +112,15 @@ export async function fetchAdminDevThreads(): Promise<DevThread[]> {
     last_sender: asSender(row.last_sender),
     last_at: String(row.last_at ?? ''),
     message_count: Number(row.message_count ?? 0),
+    admin_read_at: typeof row.admin_read_at === 'string' ? row.admin_read_at : null,
   }));
+}
+
+/** Clear the admin waiting badge without sending a reply. */
+export async function markAdminDevThreadRead(userId: string): Promise<void> {
+  if (!userId) throw new Error('Pick a conversation first.');
+  const { error } = await supabase.rpc('admin_mark_dev_thread_read', { p_user_id: userId });
+  if (error) throw error;
 }
 
 export async function fetchAdminDevMessages(userId: string): Promise<DevThreadMessage[]> {

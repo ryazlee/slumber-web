@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchAdminDevMessages,
   fetchAdminDevThreads,
+  markAdminDevThreadRead,
   replyAdminDevMessage,
   searchAdminDevMessageUserIds,
+  type DevThread,
 } from '../lib/devMessages';
 import { queryKeys } from './queryKeys';
 
@@ -34,6 +36,34 @@ export function useAdminDevMessages(userId: string | null) {
     queryFn: () => fetchAdminDevMessages(userId ?? ''),
     enabled: Boolean(userId),
     refetchInterval: REFRESH_MS,
+  });
+}
+
+export function useAdminDevMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => markAdminDevThreadRead(userId),
+    onMutate: async (userId) => {
+      await qc.cancelQueries({ queryKey: queryKeys.admin.devThreads });
+      const previous = qc.getQueryData<DevThread[]>(queryKeys.admin.devThreads);
+      qc.setQueryData<DevThread[]>(queryKeys.admin.devThreads, (current) => {
+        if (!current) return current;
+        return current.map((thread) => (
+          thread.user_id === userId
+            ? { ...thread, admin_read_at: thread.last_at || new Date().toISOString() }
+            : thread
+        ));
+      });
+      return { previous };
+    },
+    onError: (_err, _userId, context) => {
+      if (context?.previous) {
+        qc.setQueryData(queryKeys.admin.devThreads, context.previous);
+      }
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.admin.devThreads });
+    },
   });
 }
 

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { APP_STORE_URL, PLAY_STORE_URL, isAndroidUserAgent } from '../lib/deepLinks';
+import { useState, type ReactNode } from 'react';
+import { APP_STORE_URL, isAndroidUserAgent } from '../lib/deepLinks';
+import AndroidBetaPopup from './AndroidBetaPopup';
 
 type StoreKind = 'ios' | 'android';
 
@@ -59,26 +60,47 @@ function StoreBadgeContent({ store }: { store: StoreKind }) {
 }
 
 export function StoreBadge({ store, emphasis, className = '' }: StoreBadgeProps) {
+  const [androidBetaOpen, setAndroidBetaOpen] = useState(false);
   const copy = COPY[store];
   const preferPlay = isAndroidUserAgent();
   const resolvedEmphasis =
     emphasis ?? (store === (preferPlay ? 'android' : 'ios') ? 'primary' : 'secondary');
   const badgeClass = `store-badge store-badge--${resolvedEmphasis} ${className}`.trim();
-  const href = store === 'android' ? PLAY_STORE_URL : APP_STORE_URL;
 
-  const control: ReactNode = (
-    <a
-      href={href}
-      className={badgeClass}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={copy.label}
-    >
-      <StoreBadgeContent store={store} />
-    </a>
+  let control: ReactNode;
+  if (store === 'android') {
+    control = (
+      <button
+        type="button"
+        className={badgeClass}
+        aria-label={copy.label}
+        onClick={() => setAndroidBetaOpen(true)}
+      >
+        <StoreBadgeContent store={store} />
+      </button>
+    );
+  } else {
+    control = (
+      <a
+        href={APP_STORE_URL}
+        className={badgeClass}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={copy.label}
+      >
+        <StoreBadgeContent store={store} />
+      </a>
+    );
+  }
+
+  return (
+    <>
+      {control}
+      {store === 'android' ? (
+        <AndroidBetaPopup open={androidBetaOpen} onClose={() => setAndroidBetaOpen(false)} />
+      ) : null}
+    </>
   );
-
-  return control;
 }
 
 type StoreBadgePairProps = {

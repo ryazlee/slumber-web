@@ -6380,6 +6380,26 @@ span.admin-mobile-card-title:hover {
   border-color: var(--accent);
 }
 
+.admin-dev-thread-item {
+  position: relative;
+}
+
+.admin-dev-thread-item--waiting .admin-dev-thread {
+  padding-right: 108px;
+}
+
+/* The list Read button occupies the corner the Waiting pill used. */
+.admin-dev-thread-item--waiting .admin-dev-waiting {
+  display: none;
+}
+
+.admin-dev-mark-read {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+}
+
 .admin-dev-thread-name {
   display: flex;
   align-items: center;
@@ -6760,6 +6780,7 @@ span.admin-mobile-card-title:hover {
   .admin-dev-thread,
   .admin-dev-back,
   .admin-dev-profile,
+  .admin-dev-mark-read,
   .admin-dev-facts-disclosure summary {
     min-height: 44px;
   }
@@ -6776,6 +6797,10 @@ span.admin-mobile-card-title:hover {
 
   .admin-dev-thread {
     padding: 14px;
+  }
+
+  .admin-dev-thread-item--waiting .admin-dev-thread {
+    padding-right: 112px;
   }
 
   .admin-dev-thread-name {

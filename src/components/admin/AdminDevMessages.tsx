@@ -7,10 +7,16 @@ import {
   formatAdminUserDevice,
   type AdminUserDetail,
 } from '../../lib/admin';
-import { DEV_MESSAGE_MAX_LENGTH, countWaitingDevThreads, isWaitingDevThread } from '../../lib/devMessages';
+import {
+  DEV_MESSAGE_MAX_LENGTH,
+  countWaitingDevThreads,
+  isWaitingDevThread,
+  type DevThread,
+} from '../../lib/devMessages';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useAdminUserDetail, useAdminUserSearch } from '../../hooks/useAdmin';
 import {
+  useAdminDevMarkRead,
   useAdminDevMessageUserIds,
   useAdminDevMessages,
   useAdminDevReply,
@@ -91,6 +97,8 @@ export default function AdminDevMessages() {
   const detailQuery = useAdminUserDetail(selectedId);
   const messagesQuery = useAdminDevMessages(selectedId);
   const reply = useAdminDevReply(selectedId);
+  const markRead = useAdminDevMarkRead();
+  const [readError, setReadError] = useState<{ userId: string; message: string } | null>(null);
   const messages = messagesQuery.data ?? [];
   const logRef = useRef<HTMLDivElement>(null);
   const lastMessageId = messages[messages.length - 1]?.id ?? '';
@@ -122,6 +130,16 @@ export default function AdminDevMessages() {
   }, [threads, threadSearchActive, debouncedThreadSearch, bodyMatchIds]);
   const waitingCount = countWaitingDevThreads(threads);
   const selectedWaiting = selected ? isWaitingDevThread(selected) : false;
+
+  const onMarkRead = async (userId: string) => {
+    setReadError(null);
+    setFormError(null);
+    try {
+      await markRead.mutateAsync(userId);
+    } catch (err: unknown) {
+      setReadError({ userId, message: devReadErrorMessage(err) });
+    }
+  };
 
   const send = async () => {
     if (!canSend) return;
@@ -245,6 +263,9 @@ export default function AdminDevMessages() {
                     : `${waitingCount} people are waiting`}
                 </p>
               ) : null}
+              {readError && readError.userId !== selectedId ? (
+                <p className="admin-error">{readError.message}</p>
+              ) : null}
             </div>
           </div>
           <div className="admin-dev-thread-scroll">
@@ -269,8 +290,12 @@ export default function AdminDevMessages() {
               {visibleThreads.map((thread) => {
                 const waiting = isWaitingDevThread(thread);
                 const active = thread.user_id === selectedId;
+                const marking = markRead.isPending && markRead.variables === thread.user_id;
                 return (
-                  <li key={thread.user_id}>
+                  <li
+                    key={thread.user_id}
+                    className={`admin-dev-thread-item${waiting ? ' admin-dev-thread-item--waiting' : ''}`}
+                  >
                     <button
                       type="button"
                       className={`admin-dev-thread${active ? ' admin-dev-thread--active' : ''}${waiting ? ' admin-dev-thread--waiting' : ''}`}
@@ -286,12 +311,23 @@ export default function AdminDevMessages() {
                       </span>
                       <span className="admin-dev-thread-preview">{thread.last_body}</span>
                       <span className="admin-dev-thread-meta">
-                        {waiting ? 'Needs a reply' : 'You replied'}
+                        {threadStatusLabel(thread)}
                         {thread.last_at ? ` · ${formatWhen(thread.last_at)}` : ''}
                         {' · '}
                         {thread.message_count} {thread.message_count === 1 ? 'message' : 'messages'}
                       </span>
                     </button>
+                    {waiting ? (
+                      <button
+                        type="button"
+                        className="admin-button admin-button-ghost admin-button-sm admin-dev-mark-read"
+                        onClick={() => { void onMarkRead(thread.user_id); }}
+                        disabled={markRead.isPending}
+                        aria-label={`Mark @${thread.username} as read`}
+                      >
+                        {marking ? 'Marking…' : 'Read'}
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -378,7 +414,21 @@ export default function AdminDevMessages() {
                   <span className="admin-dev-compose-shortcut"> · ⌘/Ctrl + Enter to send</span>
                 </p>
                 {formError ? <p className="admin-error">{formError}</p> : null}
+                {readError && readError.userId === selectedId ? (
+                  <p className="admin-error">{readError.message}</p>
+                ) : null}
                 <div className="admin-form-actions">
+                  {selectedWaiting ? (
+                    <button
+                      className="admin-button admin-button-ghost"
+                      type="button"
+                      onClick={() => { if (selectedId) void onMarkRead(selectedId); }}
+                      disabled={!selectedId || markRead.isPending}
+                      aria-label={`Mark @${username} as read`}
+                    >
+                      {markRead.isPending && markRead.variables === selectedId ? 'Marking…' : 'Read'}
+                    </button>
+                  ) : null}
                   <button className="admin-button" type="submit" disabled={!canSend}>
                     {reply.isPending ? 'Sending…' : messages.length === 0 ? 'Send message' : 'Send reply'}
                   </button>
@@ -389,7 +439,7 @@ export default function AdminDevMessages() {
             <div className="admin-dev-pick">
               <p className="admin-dev-pick-title">Pick a conversation</p>
               <p className="admin-dev-pick-copy">
-                People waiting on a reply are marked in the list. Or start with New message.
+                People waiting on a reply are marked in the list. Read clears one without a reply. Or start with New message.
               </p>
             </div>
           )}
@@ -397,6 +447,20 @@ export default function AdminDevMessages() {
       </div>
     </AdminSection>
   );
+}
+
+function threadStatusLabel(thread: DevThread): string {
+  if (isWaitingDevThread(thread)) return 'Needs a reply';
+  if (thread.last_sender === 'user') return 'Read';
+  return 'You replied';
+}
+
+function devReadErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : '';
+  if (/admin_mark_dev_thread_read/i.test(raw) && /schema cache|does not exist|Could not find/i.test(raw)) {
+    return 'Mark as read is not available until migration 251 is applied.';
+  }
+  return raw || 'Could not mark this as read.';
 }
 
 function AdminDevUserFacts({

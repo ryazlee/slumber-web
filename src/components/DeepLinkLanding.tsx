@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   APP_STORE_URL,
-  PLAY_STORE_URL,
   buildSchemeUrl,
   copyCurrentInviteUrlForInstall,
   escapeRestrictedInAppBrowserOnce,
@@ -11,6 +10,7 @@ import {
   tryOpenInApp,
 } from '../lib/deepLinks';
 import { detectInAppBrowser } from '../lib/inAppBrowserEscape';
+import AndroidBetaPopup from './AndroidBetaPopup';
 
 export type DeepLinkIntent =
   | 'friend-invite'
@@ -71,6 +71,7 @@ export default function DeepLinkLanding({
   const appStoreLabel = 'Get Slumber on the App Store';
   const playStoreLabel = 'Get Slumber on Google Play';
   const [showInstallHint, setShowInstallHint] = useState(false);
+  const [androidBetaOpen, setAndroidBetaOpen] = useState(false);
 
   // Captive browsers can't complete slumber:// or Store handoff — leave once.
   useEffect(() => {
@@ -111,15 +112,13 @@ export default function DeepLinkLanding({
   );
 
   const playStoreLink = (
-    <a
-      href={PLAY_STORE_URL}
+    <button
+      type="button"
       className="deeplink-cta-store"
-      target="_blank"
-      rel="noreferrer"
-      onClick={handleStoreClick}
+      onClick={() => setAndroidBetaOpen(true)}
     >
       {playStoreLabel}
-    </a>
+    </button>
   );
 
   return (
@@ -195,6 +194,8 @@ export default function DeepLinkLanding({
         <span aria-hidden>·</span>
         <Link to="/privacy">Privacy</Link>
       </footer>
+
+      <AndroidBetaPopup open={androidBetaOpen} onClose={() => setAndroidBetaOpen(false)} />
     </main>
   );
 }
