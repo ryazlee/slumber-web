@@ -6271,11 +6271,11 @@ span.admin-mobile-card-title:hover {
 
 .admin-dev-messages {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-  height: min(760px, calc(100vh - 210px));
-  height: min(760px, calc(100dvh - 210px));
+  height: calc(100vh - 210px);
+  height: calc(100dvh - 210px);
   min-height: 480px;
 }
 
@@ -6302,21 +6302,49 @@ span.admin-mobile-card-title:hover {
   background: color-mix(in srgb, var(--surface-raised) 55%, var(--surface));
 }
 
+.admin-dev-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-dev-list-toolbar .admin-button {
+  flex-shrink: 0;
+}
+
 .admin-dev-new,
 .admin-dev-thread-search {
   display: grid;
   gap: 8px;
 }
 
-.admin-dev-new .admin-button {
-  justify-self: start;
+.admin-dev-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  margin-left: auto;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
 }
 
-.admin-dev-queue {
-  margin: 0;
+.admin-dev-queue-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
-  color: var(--accent);
 }
 
 .admin-dev-search-results {
@@ -6366,41 +6394,79 @@ span.admin-mobile-card-title:hover {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 
-.admin-dev-thread--waiting {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+.admin-dev-thread-item {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.admin-dev-thread-item .admin-dev-thread {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-dev-thread-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.admin-dev-thread-item--waiting {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--accent) 16%, var(--surface-raised)) 0%,
-    var(--surface-raised) 46%
+    var(--surface-raised) 52%
   );
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.admin-dev-thread--active {
+.admin-dev-thread-item--waiting .admin-dev-thread {
+  padding-bottom: 10px;
+}
+
+.admin-dev-thread-item--active {
   border-color: var(--accent);
 }
 
-.admin-dev-thread-item {
+.admin-dev-thread-item--active:not(.admin-dev-thread-item--waiting) {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-raised));
+}
+
+.admin-dev-thread-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: -42px;
+  padding: 0 10px 10px;
   position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.admin-dev-thread-item--waiting .admin-dev-thread {
-  padding-right: 108px;
-}
-
-/* The list Read button occupies the corner the Waiting pill used. */
-.admin-dev-thread-item--waiting .admin-dev-waiting {
-  display: none;
+.admin-dev-thread-actions .admin-dev-mark-read {
+  pointer-events: auto;
 }
 
 .admin-dev-mark-read {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  right: 10px;
+  background: var(--surface);
 }
 
-.admin-dev-thread-name {
+.admin-dev-thread-actions .admin-dev-mark-read:hover:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.admin-dev-thread-item .admin-dev-thread:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.admin-dev-thread-name,
+.admin-dev-thread-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6410,21 +6476,81 @@ span.admin-mobile-card-title:hover {
   font-size: 14px;
 }
 
-.admin-dev-thread-handle {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.admin-dev-thread-top {
+  align-items: baseline;
+  gap: 10px;
 }
 
-.admin-dev-waiting {
+.admin-dev-thread-handle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.admin-dev-thread-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.admin-dev-thread-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.admin-dev-thread-item--waiting .admin-dev-thread-foot {
+  padding-right: 84px;
+}
+
+.admin-dev-thread-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.admin-dev-thread-from {
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.admin-dev-status {
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--accent);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.admin-dev-status--waiting {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+.admin-dev-status--read {
+  background: color-mix(in srgb, var(--text-dim) 18%, transparent);
+  color: var(--text-dim);
+}
+
+.admin-dev-status--replied {
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+}
+
+html[data-theme='light'] .admin-dev-status--replied {
+  color: #15803d;
 }
 
 .admin-dev-thread-preview,
@@ -6437,12 +6563,13 @@ span.admin-mobile-card-title:hover {
 
 .admin-dev-thread-preview {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .admin-dev-thread--waiting .admin-dev-thread-preview {
@@ -6596,35 +6723,59 @@ span.admin-mobile-card-title:hover {
 .admin-dev-log {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px 2px 16px;
+  padding: 12px 10px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 78%, var(--surface));
+}
+
+.admin-dev-bubble-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: min(100%, 560px);
+  min-width: 0;
+}
+
+.admin-dev-bubble-row--dev {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.admin-dev-bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  max-width: 100%;
+  padding: 0 4px;
+}
+
+.admin-dev-bubble-row--dev .admin-dev-bubble-meta {
+  justify-content: flex-end;
 }
 
 .admin-dev-bubble {
-  align-self: flex-start;
-  max-width: min(100%, 520px);
-  padding: 12px 14px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
   border-radius: 16px 16px 16px 6px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
 }
 
 .admin-dev-bubble--dev {
-  align-self: flex-end;
   border-radius: 16px 16px 6px 16px;
   background: var(--accent);
   border-color: transparent;
   color: #fff;
-}
-
-.admin-dev-bubble--dev .admin-dev-bubble-time,
-.admin-dev-bubble--dev .admin-dev-bubble-who {
-  color: rgba(255, 255, 255, 0.82);
 }
 
 .admin-dev-bubble-who,
@@ -6636,33 +6787,67 @@ span.admin-mobile-card-title:hover {
 .admin-dev-bubble-who {
   font-size: 12px;
   font-weight: 700;
-  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+
+.admin-dev-bubble-row--dev .admin-dev-bubble-who {
+  color: var(--accent-bright);
 }
 
 .admin-dev-bubble-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.5;
-  font-size: 14px;
+  line-height: 1.45;
+  font-size: 15px;
 }
 
 .admin-dev-compose {
   position: relative;
   flex-shrink: 0;
   margin-top: auto;
-  padding-top: 14px;
+  margin-left: -18px;
+  margin-right: -18px;
+  margin-bottom: -14px;
+  padding: 12px 18px 14px;
   border-top: 1px solid var(--border);
-  gap: 10px;
+  gap: 8px;
   background: var(--surface);
 }
 
+.admin-dev-compose-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .admin-dev-compose .admin-textarea {
-  min-height: 84px;
+  min-height: 72px;
+  max-height: 160px;
   background: var(--bg);
+}
+
+.admin-dev-compose-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-dev-compose-bar .admin-compose-meta {
+  margin: 0;
 }
 
 .admin-dev-compose .admin-form-actions {
   justify-content: flex-end;
+  margin-left: auto;
+  padding-top: 0;
 }
 
 .admin-dev-pick,
@@ -6708,6 +6893,13 @@ span.admin-mobile-card-title:hover {
   font-size: 14px;
   line-height: 1.45;
   color: var(--text-dim);
+}
+
+@media (min-width: 901px) {
+  .admin-main-content:has(.admin-dev-page) {
+    max-width: none;
+    padding-bottom: 20px;
+  }
 }
 
 /* Phone / narrow admin: one column, conversation fills the pane, composer stays put.
@@ -6776,6 +6968,7 @@ span.admin-mobile-card-title:hover {
     overflow: auto;
   }
 
+  .admin-dev-list-toolbar .admin-button,
   .admin-dev-new .admin-button,
   .admin-dev-thread,
   .admin-dev-back,
@@ -6785,9 +6978,8 @@ span.admin-mobile-card-title:hover {
     min-height: 44px;
   }
 
-  .admin-dev-new .admin-button {
-    justify-self: stretch;
-    width: 100%;
+  .admin-dev-list-toolbar {
+    align-items: stretch;
   }
 
   .admin-dev-messages .admin-input,
@@ -6800,10 +6992,21 @@ span.admin-mobile-card-title:hover {
   }
 
   .admin-dev-thread-item--waiting .admin-dev-thread {
-    padding-right: 112px;
+    padding-bottom: 4px;
   }
 
-  .admin-dev-thread-name {
+  .admin-dev-thread-item--waiting .admin-dev-thread-foot {
+    padding-right: 0;
+  }
+
+  .admin-dev-thread-actions {
+    margin-top: 0;
+    pointer-events: auto;
+    padding: 0 12px 12px;
+  }
+
+  .admin-dev-thread-name,
+  .admin-dev-thread-handle {
     font-size: 16px;
   }
 
@@ -6882,8 +7085,8 @@ span.admin-mobile-card-title:hover {
     font-size: 15px;
   }
 
-  .admin-dev-bubble {
-    max-width: min(100%, 520px);
+  .admin-dev-bubble-row {
+    max-width: min(100%, 560px);
   }
 
   .admin-dev-bubble-body {
@@ -6893,7 +7096,16 @@ span.admin-mobile-card-title:hover {
 
   .admin-dev-compose {
     gap: 8px;
-    padding-top: 10px;
+    margin-left: -12px;
+    margin-right: -12px;
+    margin-bottom: -10px;
+    padding: 10px 12px 10px;
+  }
+
+  .admin-dev-compose-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .admin-dev-compose .admin-label {
@@ -6919,10 +7131,13 @@ span.admin-mobile-card-title:hover {
 
   .admin-dev-compose .admin-form-actions {
     justify-content: stretch;
+    width: 100%;
+    margin-left: 0;
   }
 
   .admin-dev-compose .admin-form-actions .admin-button {
-    width: 100%;
+    flex: 1 1 0;
+    width: auto;
     min-height: 48px;
     font-size: 16px;
   }

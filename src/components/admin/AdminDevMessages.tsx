@@ -129,7 +129,8 @@ export default function AdminDevMessages() {
     });
   }, [threads, threadSearchActive, debouncedThreadSearch, bodyMatchIds]);
   const waitingCount = countWaitingDevThreads(threads);
-  const selectedWaiting = selected ? isWaitingDevThread(selected) : false;
+  const selectedStatus = selected ? threadVisualStatus(selected) : null;
+  const selectedWaiting = selectedStatus === 'waiting';
 
   const onMarkRead = async (userId: string) => {
     setReadError(null);
@@ -173,7 +174,7 @@ export default function AdminDevMessages() {
       <div className={`admin-dev-messages${selectedId ? ' admin-dev-messages--open' : ''}`}>
         <div className="admin-dev-thread-list">
           <div className="admin-dev-list-tools">
-            <div className="admin-dev-new">
+            <div className="admin-dev-list-toolbar">
               <button
                 type="button"
                 className="admin-button admin-button-ghost"
@@ -184,8 +185,23 @@ export default function AdminDevMessages() {
               >
                 {starting ? 'Cancel' : 'New message'}
               </button>
-              {starting ? (
-                <>
+              {!threadsQuery.isLoading && waitingCount > 0 && !threadSearchActive ? (
+                <p
+                  className="admin-dev-queue"
+                  role="status"
+                  aria-label={
+                    waitingCount === 1
+                      ? '1 person is waiting for a reply'
+                      : `${waitingCount} people are waiting for a reply`
+                  }
+                >
+                  <span className="admin-dev-queue-count">{waitingCount}</span>
+                  <span>waiting</span>
+                </p>
+              ) : null}
+            </div>
+            {starting ? (
+              <div className="admin-dev-new">
                   <label className="admin-label" htmlFor="dev-user-search">Person</label>
                   <input
                     id="dev-user-search"
@@ -233,9 +249,8 @@ export default function AdminDevMessages() {
                       </li>
                     ))}
                   </ul>
-                </>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
             <div className="admin-dev-thread-search">
               <label className="admin-label" htmlFor="dev-thread-search">Search</label>
               <input
@@ -255,13 +270,6 @@ export default function AdminDevMessages() {
               ) : null}
               {threadSearchActive && threadSearchError ? (
                 <p className="admin-error">{threadSearchError}</p>
-              ) : null}
-              {!threadsQuery.isLoading && waitingCount > 0 && !threadSearchActive ? (
-                <p className="admin-dev-queue">
-                  {waitingCount === 1
-                    ? '1 person is waiting'
-                    : `${waitingCount} people are waiting`}
-                </p>
               ) : null}
               {readError && readError.userId !== selectedId ? (
                 <p className="admin-error">{readError.message}</p>
@@ -288,13 +296,14 @@ export default function AdminDevMessages() {
             ) : null}
             <ul className="admin-dev-threads">
               {visibleThreads.map((thread) => {
-                const waiting = isWaitingDevThread(thread);
+                const status = threadVisualStatus(thread);
+                const waiting = status === 'waiting';
                 const active = thread.user_id === selectedId;
                 const marking = markRead.isPending && markRead.variables === thread.user_id;
                 return (
                   <li
                     key={thread.user_id}
-                    className={`admin-dev-thread-item${waiting ? ' admin-dev-thread-item--waiting' : ''}`}
+                    className={`admin-dev-thread-item${waiting ? ' admin-dev-thread-item--waiting' : ''}${active ? ' admin-dev-thread-item--active' : ''}`}
                   >
                     <button
                       type="button"
@@ -305,28 +314,45 @@ export default function AdminDevMessages() {
                         setFormError(null);
                       }}
                     >
-                      <span className="admin-dev-thread-name">
+                      <span className="admin-dev-thread-top">
                         <span className="admin-dev-thread-handle">@{thread.username}</span>
-                        {waiting ? <span className="admin-dev-waiting">Waiting</span> : null}
+                        {thread.last_at ? (
+                          <time
+                            className="admin-dev-thread-time"
+                            dateTime={thread.last_at}
+                            title={formatWhen(thread.last_at)}
+                          >
+                            {formatThreadWhen(thread.last_at)}
+                          </time>
+                        ) : null}
                       </span>
-                      <span className="admin-dev-thread-preview">{thread.last_body}</span>
-                      <span className="admin-dev-thread-meta">
-                        {threadStatusLabel(thread)}
-                        {thread.last_at ? ` · ${formatWhen(thread.last_at)}` : ''}
-                        {' · '}
-                        {thread.message_count} {thread.message_count === 1 ? 'message' : 'messages'}
+                      <span className="admin-dev-thread-preview">
+                        {thread.last_sender === 'dev' ? (
+                          <span className="admin-dev-thread-from">You: </span>
+                        ) : null}
+                        {thread.last_body}
+                      </span>
+                      <span className="admin-dev-thread-foot">
+                        <span className={`admin-dev-status admin-dev-status--${status}`}>
+                          {threadStatusLabel(status)}
+                        </span>
+                        <span className="admin-dev-thread-count">
+                          {thread.message_count} {thread.message_count === 1 ? 'message' : 'messages'}
+                        </span>
                       </span>
                     </button>
                     {waiting ? (
-                      <button
-                        type="button"
-                        className="admin-button admin-button-ghost admin-button-sm admin-dev-mark-read"
-                        onClick={() => { void onMarkRead(thread.user_id); }}
-                        disabled={markRead.isPending}
-                        aria-label={`Mark @${thread.username} as read`}
-                      >
-                        {marking ? 'Marking…' : 'Read'}
-                      </button>
+                      <div className="admin-dev-thread-actions">
+                        <button
+                          type="button"
+                          className="admin-button admin-button-ghost admin-button-sm admin-dev-mark-read"
+                          onClick={() => { void onMarkRead(thread.user_id); }}
+                          disabled={markRead.isPending}
+                          aria-label={`Mark @${thread.username} as read`}
+                        >
+                          {marking ? 'Marking…' : 'Read'}
+                        </button>
+                      </div>
                     ) : null}
                   </li>
                 );
@@ -352,7 +378,11 @@ export default function AdminDevMessages() {
                     <h2 className="admin-dev-pane-title">
                       <AdminUserLink id={picked.id} username={username} className="admin-inline-link" />
                     </h2>
-                    {selectedWaiting ? <span className="admin-dev-waiting">Waiting</span> : null}
+                    {selectedStatus ? (
+                      <span className={`admin-dev-status admin-dev-status--${selectedStatus}`}>
+                        {threadStatusLabel(selectedStatus)}
+                      </span>
+                    ) : null}
                   </div>
                   <Link to={`/profile/${picked.id}`} className="admin-dev-profile">
                     Open profile
@@ -382,20 +412,26 @@ export default function AdminDevMessages() {
                     return (
                       <div
                         key={message.id}
-                        className={`admin-dev-bubble${fromDev ? ' admin-dev-bubble--dev' : ''}`}
+                        className={`admin-dev-bubble-row${fromDev ? ' admin-dev-bubble-row--dev' : ''}`}
                       >
-                        <p className="admin-dev-bubble-who">{fromDev ? 'You' : `@${username}`}</p>
-                        <p className="admin-dev-bubble-body">{message.body}</p>
-                        <p className="admin-dev-bubble-time">
-                          {message.created_at ? formatWhen(message.created_at) : ''}
-                        </p>
+                        <div className="admin-dev-bubble-meta">
+                          <p className="admin-dev-bubble-who">{fromDev ? 'You' : `@${username}`}</p>
+                          {message.created_at ? (
+                            <time className="admin-dev-bubble-time" dateTime={message.created_at}>
+                              {formatWhen(message.created_at)}
+                            </time>
+                          ) : null}
+                        </div>
+                        <div className={`admin-dev-bubble${fromDev ? ' admin-dev-bubble--dev' : ''}`}>
+                          <p className="admin-dev-bubble-body">{message.body}</p>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               </div>
               <form className="admin-compose-form admin-dev-compose" onSubmit={handleSubmit}>
-                <label className="admin-label" htmlFor="dev-reply">
+                <label className="admin-label admin-dev-compose-label" htmlFor="dev-reply">
                   {messages.length === 0 ? 'Message' : 'Reply'}
                 </label>
                 <textarea
@@ -409,29 +445,31 @@ export default function AdminDevMessages() {
                   placeholder={messages.length === 0 ? `Message @${username}…` : `Reply to @${username}…`}
                   disabled={reply.isPending}
                 />
-                <p className="admin-field-hint admin-compose-meta">
-                  {trimmed.length}/{DEV_MESSAGE_MAX_LENGTH}
-                  <span className="admin-dev-compose-shortcut"> · ⌘/Ctrl + Enter to send</span>
-                </p>
                 {formError ? <p className="admin-error">{formError}</p> : null}
                 {readError && readError.userId === selectedId ? (
                   <p className="admin-error">{readError.message}</p>
                 ) : null}
-                <div className="admin-form-actions">
-                  {selectedWaiting ? (
-                    <button
-                      className="admin-button admin-button-ghost"
-                      type="button"
-                      onClick={() => { if (selectedId) void onMarkRead(selectedId); }}
-                      disabled={!selectedId || markRead.isPending}
-                      aria-label={`Mark @${username} as read`}
-                    >
-                      {markRead.isPending && markRead.variables === selectedId ? 'Marking…' : 'Read'}
+                <div className="admin-dev-compose-bar">
+                  <p className="admin-field-hint admin-compose-meta">
+                    {trimmed.length}/{DEV_MESSAGE_MAX_LENGTH}
+                    <span className="admin-dev-compose-shortcut"> · ⌘/Ctrl + Enter to send</span>
+                  </p>
+                  <div className="admin-form-actions">
+                    {selectedWaiting ? (
+                      <button
+                        className="admin-button admin-button-ghost"
+                        type="button"
+                        onClick={() => { if (selectedId) void onMarkRead(selectedId); }}
+                        disabled={!selectedId || markRead.isPending}
+                        aria-label={`Mark @${username} as read`}
+                      >
+                        {markRead.isPending && markRead.variables === selectedId ? 'Marking…' : 'Read'}
+                      </button>
+                    ) : null}
+                    <button className="admin-button" type="submit" disabled={!canSend}>
+                      {reply.isPending ? 'Sending…' : messages.length === 0 ? 'Send message' : 'Send reply'}
                     </button>
-                  ) : null}
-                  <button className="admin-button" type="submit" disabled={!canSend}>
-                    {reply.isPending ? 'Sending…' : messages.length === 0 ? 'Send message' : 'Send reply'}
-                  </button>
+                  </div>
                 </div>
               </form>
             </>
@@ -449,10 +487,42 @@ export default function AdminDevMessages() {
   );
 }
 
-function threadStatusLabel(thread: DevThread): string {
-  if (isWaitingDevThread(thread)) return 'Needs a reply';
-  if (thread.last_sender === 'user') return 'Read';
-  return 'You replied';
+type DevThreadVisualStatus = 'waiting' | 'read' | 'replied';
+
+function threadVisualStatus(thread: DevThread): DevThreadVisualStatus {
+  if (isWaitingDevThread(thread)) return 'waiting';
+  if (thread.last_sender === 'user') return 'read';
+  return 'replied';
+}
+
+function threadStatusLabel(status: DevThreadVisualStatus): string {
+  if (status === 'waiting') return 'Waiting';
+  if (status === 'read') return 'Read';
+  return 'Replied';
+}
+
+/** Compact list time. The exact timestamp stays on the title and in the transcript. */
+function formatThreadWhen(iso: string): string {
+  const date = new Date(iso);
+  const ms = date.getTime();
+  if (!Number.isFinite(ms)) return '';
+  const delta = Date.now() - ms;
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  if (delta >= 0 && delta < minute) return 'Just now';
+  if (delta >= 0 && delta < hour) return `${Math.floor(delta / minute)}m ago`;
+  if (delta >= 0 && delta < day) return `${Math.floor(delta / hour)}h ago`;
+  if (delta >= 0 && delta < 7 * day) {
+    const days = Math.floor(delta / day);
+    return `${days}d ago`;
+  }
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+  });
 }
 
 function devReadErrorMessage(err: unknown): string {
