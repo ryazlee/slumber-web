@@ -3451,6 +3451,8 @@ button.app-back-link {
   padding: 16px 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .popup-panel--compare {

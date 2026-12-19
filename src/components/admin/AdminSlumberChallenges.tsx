@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { GridColDef } from '@mui/x-data-grid';
 import type { AdminDrawingRosterRow, AdminSlumberChallengeRow } from '../../lib/admin';
 import { slumberChallengeErrorMessage, uploadAdminCampaignImage } from '../../lib/admin';
+import { useAdminGridPagination } from '../../hooks/useAdminGridPagination';
 import {
   DRAWING_ENTRY_KIND_CATALOG,
   defaultDrawingEntryConfig,
@@ -22,7 +23,7 @@ import {
 } from '../../hooks/useAdmin';
 import { useAdminServerGrid } from '../../hooks/useAdminServerGrid';
 import type { AdminGridSortType } from '../../lib/adminGridQuery';
-import AdminDataGrid from './AdminDataGrid';
+import AdminDataGrid, { AdminGridSearchField } from './AdminDataGrid';
 import AdminDateField from './AdminDateField';
 import { isoToLocalDateInput, localDateInputToIso } from './adminDateUtils';
 import AdminFilterBar, { AdminFilterField } from './AdminFilterBar';
@@ -666,13 +667,25 @@ function DrawingRosterDialog({
   const roster = rosterQuery.data;
   const people = roster?.rows ?? [];
   const includeReferrals = Boolean(row.drawing_referrals);
+  const [query, setQuery] = useState('');
   const [amoeDrafts, setAmoeDrafts] = useState<Record<string, string>>({});
   const [amoeError, setAmoeError] = useState<string | null>(null);
+  const { paginationModel, setPaginationModel } = useAdminGridPagination([query]);
   const goalEntryDefault = useMemo(() => {
     const rules = parseDrawingEntryConfig(row.drawing_entry_config, true, Boolean(row.drawing_referrals));
     const goal = rules.find((rule) => rule.kind === 'goal');
     return Math.max(1, goal?.entries ?? 1);
   }, [row.drawing_entry_config, row.drawing_referrals]);
+
+  const visiblePeople = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return people;
+    return people.filter((person) => {
+      const username = (person.username ?? '').toLowerCase();
+      const email = (person.email ?? '').toLowerCase();
+      return username.includes(needle) || email.includes(needle);
+    });
+  }, [people, query]);
 
   const amoeValue = (person: AdminDrawingRosterRow) => {
     if (person.user_id in amoeDrafts) return amoeDrafts[person.user_id];
@@ -693,6 +706,131 @@ function DrawingRosterDialog({
       patch: { alternateEntries: count },
     });
   };
+
+  const columns = useMemo<GridColDef<AdminDrawingRosterRow>[]>(() => {
+    const cols: GridColDef<AdminDrawingRosterRow>[] = [
+      {
+        field: 'username',
+        headerName: 'User',
+        flex: 1,
+        minWidth: 120,
+        renderCell: ({ row: person }) => (
+          <AdminUserLink id={person.user_id} username={person.username} />
+        ),
+      },
+      {
+        field: 'email',
+        headerName: 'Email',
+        flex: 1.2,
+        minWidth: 160,
+        valueGetter: (_value, person) => person.email ?? '—',
+      },
+      {
+        field: 'accrued_minutes',
+        headerName: 'Hours',
+        type: 'number',
+        width: 88,
+        flex: 0,
+        valueGetter: (_value, person) => Math.round((person.accrued_minutes / 60) * 10) / 10,
+      },
+      {
+        field: 'entries',
+        headerName: 'Entries',
+        width: 140,
+        flex: 0,
+        valueGetter: (_value, person) => {
+          const amoe = person.drawing_alternate_entries ?? 0;
+          return `${person.entries}${person.drawing_ineligible_at ? ' (out)' : ''}${amoe > 0 ? ` · AMOE ${amoe}` : ''}`;
+        },
+      },
+    ];
+    if (includeReferrals) {
+      cols.push(
+        {
+          field: 'referred_by_username',
+          headerName: 'Referred by',
+          flex: 1,
+          minWidth: 120,
+          renderCell: ({ row: person }) => (
+            person.referred_by_username ? (
+              <AdminUserLink
+                id={person.referred_by}
+                username={person.referred_by_username}
+              />
+            ) : '—'
+          ),
+        },
+        {
+          field: 'referrals_qualified',
+          headerName: 'Referrals',
+          width: 140,
+          flex: 0,
+          sortable: false,
+          valueGetter: (_value, person) => drawingReferralCountsLine(person.referrals_joined, person.referrals_qualified),
+        },
+      );
+    }
+    cols.push({
+      field: 'actions',
+      headerName: 'Actions',
+      ...gridActionsColumn,
+      width: 420,
+      minWidth: 420,
+      renderCell: ({ row: person }) => (
+        <AdminGridActions>
+          <AdminGridAction
+            onClick={() => {
+              void setParticipant.mutateAsync({
+                challengeId: row.id,
+                userId: person.user_id,
+                patch: { ineligible: !person.drawing_ineligible_at },
+              });
+            }}
+          >
+            {person.drawing_ineligible_at ? 'Restore' : 'Disqualify'}
+          </AdminGridAction>
+          <input
+            className="admin-input admin-amoe-count"
+            type="number"
+            min={1}
+            max={100}
+            aria-label={`AMOE entries for @${person.username}`}
+            value={amoeValue(person)}
+            onChange={(e) => {
+              setAmoeDrafts((prev) => ({ ...prev, [person.user_id]: e.target.value }));
+            }}
+          />
+          <AdminGridAction
+            disabled={setParticipant.isPending}
+            onClick={() => grantAmoe(person)}
+          >
+            {(person.drawing_alternate_entries ?? 0) > 0 ? 'Update' : 'Grant'}
+          </AdminGridAction>
+          {(person.drawing_alternate_entries ?? 0) > 0 ? (
+            <AdminGridAction
+              disabled={setParticipant.isPending}
+              onClick={() => {
+                setAmoeDrafts((prev) => {
+                  const next = { ...prev };
+                  delete next[person.user_id];
+                  return next;
+                });
+                setAmoeError(null);
+                void setParticipant.mutateAsync({
+                  challengeId: row.id,
+                  userId: person.user_id,
+                  patch: { alternateEntries: 0 },
+                });
+              }}
+            >
+              Clear
+            </AdminGridAction>
+          ) : null}
+        </AdminGridActions>
+      ),
+    });
+    return cols;
+  }, [amoeDrafts, goalEntryDefault, includeReferrals, row.id, setParticipant]);
 
   return (
     <AdminFormDialog open wide onClose={onClose} title={`Entries · ${row.title?.trim() || 'drawing'}`}>
@@ -730,102 +868,36 @@ function DrawingRosterDialog({
           Export roster
         </button>
       </div>
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Email</th>
-              <th>Hours</th>
-              <th>Entries</th>
-              {includeReferrals ? <th>Referred by</th> : null}
-              {includeReferrals ? <th>Referrals</th> : null}
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {people.map((person) => (
-              <tr key={person.user_id}>
-                <td>
-                  <AdminUserLink id={person.user_id} username={person.username} />
-                </td>
-                <td>{person.email ?? '—'}</td>
-                <td>{Math.round((person.accrued_minutes / 60) * 10) / 10}</td>
-                <td>
-                  {person.entries}
-                  {person.drawing_ineligible_at ? ' (out)' : ''}
-                  {(person.drawing_alternate_entries ?? 0) > 0 ? ` · AMOE ${person.drawing_alternate_entries}` : ''}
-                </td>
-                {includeReferrals ? (
-                  <td>
-                    {person.referred_by_username ? (
-                      <AdminUserLink
-                        id={person.referred_by}
-                        username={person.referred_by_username}
-                      />
-                    ) : '—'}
-                  </td>
-                ) : null}
-                {includeReferrals ? (
-                  <td>{drawingReferralCountsLine(person.referrals_joined, person.referrals_qualified)}</td>
-                ) : null}
-                <td>
-                  <AdminGridActions>
-                    <AdminGridAction
-                      onClick={() => {
-                        void setParticipant.mutateAsync({
-                          challengeId: row.id,
-                          userId: person.user_id,
-                          patch: { ineligible: !person.drawing_ineligible_at },
-                        });
-                      }}
-                    >
-                      {person.drawing_ineligible_at ? 'Restore' : 'Disqualify'}
-                    </AdminGridAction>
-                    <input
-                      className="admin-input admin-amoe-count"
-                      type="number"
-                      min={1}
-                      max={100}
-                      aria-label={`AMOE entries for @${person.username}`}
-                      value={amoeValue(person)}
-                      onChange={(e) => {
-                        setAmoeDrafts((prev) => ({ ...prev, [person.user_id]: e.target.value }));
-                      }}
-                    />
-                    <AdminGridAction
-                      disabled={setParticipant.isPending}
-                      onClick={() => grantAmoe(person)}
-                    >
-                      {(person.drawing_alternate_entries ?? 0) > 0 ? 'Update' : 'Grant'}
-                    </AdminGridAction>
-                    {(person.drawing_alternate_entries ?? 0) > 0 ? (
-                      <AdminGridAction
-                        disabled={setParticipant.isPending}
-                        onClick={() => {
-                          setAmoeDrafts((prev) => {
-                            const next = { ...prev };
-                            delete next[person.user_id];
-                            return next;
-                          });
-                          setAmoeError(null);
-                          void setParticipant.mutateAsync({
-                            challengeId: row.id,
-                            userId: person.user_id,
-                            patch: { alternateEntries: 0 },
-                          });
-                        }}
-                      >
-                        Clear
-                      </AdminGridAction>
-                    ) : null}
-                  </AdminGridActions>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <AdminDataGrid
+        persistKey="admin-drawing-roster-v1"
+        rows={visiblePeople}
+        columns={columns}
+        getRowId={(person) => person.user_id}
+        loading={rosterQuery.isFetching}
+        label="Drawing roster"
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
+        search={(
+          <AdminGridSearchField
+            id="drawing-roster-search"
+            label="Search"
+            placeholder="Username or email"
+            value={query}
+            onChange={setQuery}
+          />
+        )}
+        sx={{
+          '& .MuiDataGrid-cell[data-field="actions"]': {
+            overflow: 'visible',
+          },
+        }}
+      />
+      {!rosterQuery.isLoading && people.length === 0 ? (
+        <p className="admin-muted">No one has joined this drawing yet.</p>
+      ) : null}
+      {!rosterQuery.isLoading && people.length > 0 && visiblePeople.length === 0 ? (
+        <p className="admin-muted">No one on this roster matches that search.</p>
+      ) : null}
       <div className="admin-form-actions">
         <button className="admin-button admin-button-ghost" type="button" onClick={onClose}>Close</button>
       </div>

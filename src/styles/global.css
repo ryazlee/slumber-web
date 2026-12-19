@@ -2588,7 +2588,7 @@ a.admin-recipient-name:hover {
 }
 
 .admin-table-wrap:not(.admin-data-grid-wrap) {
-  overflow-x: auto;
+  overflow: auto;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -5699,7 +5699,10 @@ textarea.growing-textarea {
   display: grid;
   gap: 14px;
   align-content: start;
+  align-items: start;
   overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .admin-app .popup-panel--admin .admin-panel-desc {
