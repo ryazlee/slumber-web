@@ -1,6 +1,6 @@
 export const privacyMeta = {
   title: 'Privacy Policy',
-  updated: 'August 13, 2026',
+  updated: 'December 20, 2026',
 };
 
 export const privacySections = [
@@ -8,7 +8,7 @@ export const privacySections = [
     heading: 'Overview',
     body: [
       'Slumber is a social sleep-tracking app for iOS and Android. You log nights and naps from Apple Health, Health Connect, Google Health (optional), or manually, add context (notes, dreams, photos, tags), and share with friends you mutually approve. You can also join sleep clubs, compare with friends, see who you sleep most like, open a monthly recap, appear on optional leaderboards, and race in challenges.',
-      'An optional web companion lets signed-in users browse their feed, profile, stats, Compare, Leaderboards, Clubs, Friends, and challenges in a browser and leave kudos and comments. Sleep logging, health sync, contacts matching, auto-publish, and most account and privacy settings stay in the mobile app.',
+      'An optional web companion lets signed-in users browse their feed, profile, stats, Compare, Leaderboards, Clubs, Friends, and challenges in a browser and leave kudos and comments. Sleep logging, health sync, contacts matching, auto-publish, the iPhone Home Screen widget, and most account and privacy settings stay in the mobile app.',
       'This policy describes what we collect through the Slumber mobile app and website, how we use it, and the choices you have.',
     ],
   },
@@ -16,10 +16,10 @@ export const privacySections = [
     heading: 'Information we collect',
     body: [
       'Account information: email address (for email one-time-code / magic-link sign-in), username, profile photo, sleep goal, and optional profile and privacy settings. You can also sign in with Google. On iOS you can Sign in with Apple.',
-      'Sleep data you create: sleep duration, bed and wake times, sleep stages (when available from a wearable), hypnogram samples, titles, optional typed location labels (not GPS), vibes, tags, morning notes, dream journal entries, optional dream mood, and photos you attach to posts. Wearable source names (for example Apple Watch or Whoop) may be stored on a post when the health platform provides them. Slumber does not connect to wearable vendor accounts directly, except optional Google Health.',
+      'Sleep data you create: sleep duration, bed and wake times, sleep stages (when available from a wearable), hypnogram samples, titles, optional typed location labels (not GPS), vibes, tags, morning notes, dream journal entries, optional dream mood, and photos you attach to posts. Wearable source names (for example Apple Watch or Whoop) may be stored on a post when the health platform provides them. If you tap Lights out, in the app or on the iPhone Home Screen widget, that time stays on your device until the post is saved, and the post then stores that time and the seconds until recorded sleep. Slumber does not connect to wearable vendor accounts directly, except optional Google Health.',
       'Manual sleep logs: when you log a night without wearable data, we store the times and duration you enter. Manual logs appear in your social feed but are excluded from competitive stats, personal records, leaderboards, club analytics, and challenge scoring.',
       'Offline drafts (on device): if you save a sleep post while offline, the draft (including any photos you attach) is stored temporarily in the app’s on-device storage until it syncs to our servers when you reconnect. Offline drafts are not visible to friends until sync succeeds.',
-      'Apple Health data (with your permission): sleep duration and stage data read via HealthKit to populate wearable sleep logs. On iOS, optional background delivery can refresh last-night sleep so auto-publish can run without opening the app. Slumber only reads Health data you authorize; we do not write to HealthKit on your behalf.',
+      'Apple Health data (with your permission): sleep duration and stage data read via HealthKit to populate wearable sleep logs. On iOS, background delivery can refresh last-night sleep so the Home Screen widget stays current and so auto-publish can run without opening the app. The iPhone Home Screen widget (iOS 17+) shows that cached night on your device and, when you tap Post sleep, publishes it with your Slumber session. You can also start or stop Lights out on that widget. Slumber only reads Health data you authorize; we do not write to HealthKit on your behalf.',
       'Health Connect data (Android, with your permission): sleep duration and stage data read via Health Connect to populate wearable sleep logs. Slumber only reads Health Connect data you authorize; we do not write sleep data back to Health Connect on your behalf.',
       'Google Health data (optional, with your permission): if you connect Google Health in Settings, we read sleep duration and stage data from your Google Health account via Google\'s API using the restricted scope googlehealth.sleep.readonly. OAuth refresh tokens are stored on our servers (never on your device) so we can fetch sleep on your behalf. Slumber only reads sleep data you authorize; we do not write sleep data to Google Health. See "Data protection" below for how we safeguard this data.',
       'Photos: you can pick images from your photo library for your avatar and sleep posts (stored in our file storage). Share cards can be saved back to your photo library if you choose. Slumber does not use the camera.',
@@ -34,7 +34,7 @@ export const privacySections = [
     heading: 'How we use information',
     body: [
       'Provide core features: sleep logging, feed, profile, stats, Compare, clubs, leaderboards, challenges, streaks, personal records, share images, and notifications.',
-      'Sync sleep from Apple Health or Health Connect when you grant access, including upgrading a manual log when newer wearable data becomes available, and optionally auto-publishing a wearable night when you turn that setting on.',
+      'Sync sleep from Apple Health or Health Connect when you grant access, including upgrading a manual log when newer wearable data becomes available, optionally auto-publishing a wearable night when you turn that setting on, and showing last night on the iPhone Home Screen widget so you can post it with one tap.',
       'Sync sleep from Google Health when you explicitly connect that source in Settings.',
       'Show your posts to friends according to each post\'s privacy settings, and show friends\' posts to you.',
       'Operate social interactions: friend requests, comments, kudos, mentions, sleep buddy tag requests, club invites, challenge invitations, and friend / club / challenge invite links.',
@@ -48,7 +48,7 @@ export const privacySections = [
   {
     heading: 'Apple Health & HealthKit',
     body: [
-      'HealthKit data is used only inside Slumber to display sleep metrics, build hypnogram charts, compute stats, score sleep challenges you join, contribute to leaderboards and club analytics, and (if you enable it) auto-publish last night.',
+      'HealthKit data is used only inside Slumber to display sleep metrics, build hypnogram charts, compute stats, score sleep challenges you join, contribute to leaderboards and club analytics, show last night on the iPhone Home Screen widget, and (if you enable it, or you tap Post sleep on that widget) publish last night.',
       'Slumber does not sell, trade, or share data obtained through the Apple HealthKit framework with advertising platforms, data brokers, or third-party information resellers.',
       'You can revoke HealthKit access at any time in iOS Settings. Existing posts already saved in Slumber are not automatically deleted when you revoke access.',
     ],

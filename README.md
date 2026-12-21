@@ -53,7 +53,7 @@ npm install && npm run dev
 | `/club/:clubId/invite/:token` | Partial | Club invite landing |
 | `/admin` | OTP / Google + admin role | Health snapshot, people insights, notify, campaigns, moderation, delete accounts |
 | `/admin/campaigns` | Admin | In-app campaign prompts (challenge, message, or link — image + popup + header + banner + inbox). Challenge campaigns link an existing open-link challenge; promo dates are independent of the challenge window |
-| `/admin/races` | Admin | Create / edit / Start / End official Slumber-hosted challenges (races and drawings; not tied to a campaign) |
+| `/admin/races` | Admin | Create / edit / Start / End official Slumber-hosted challenges (races and drawings; not tied to a campaign). Drawing Entries is a searchable, paginated roster; the dialog scrolls so Grant stays reachable |
 
 **Partial auth:** deep-link landings show preview when logged out; signed-in users get full in-app views where applicable. Friend invite links are generated in the iOS app (**Profile → Share**); URL shape matches `buildFriendInviteUrl()` in the main repo.
 
