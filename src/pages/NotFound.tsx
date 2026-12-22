@@ -9,8 +9,8 @@ export default function NotFound() {
           <p className="home-kicker">404</p>
           <h1 id="not-found-headline">Page not found.</h1>
           <p className="home-lead">
-            That link doesn&apos;t go anywhere. Head home, or grab the app and keep
-            scrolling with friends.
+            That link doesn&apos;t go anywhere. Head home, or download the app
+            and share sleep with friends.
           </p>
           <div className="m-hero-actions">
             <Link to="/" className="home-cta home-cta--primary">

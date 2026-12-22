@@ -160,7 +160,7 @@ export default function Home() {
                 <span className="home-step-badge home-step-badge--core">01</span>
                 <div>
                   <h3>Sync</h3>
-                  <p>Last night lands from Apple Health, Health Connect, or Google Health.</p>
+                  <p>Last night syncs from Apple Health, Health Connect, or Google Health.</p>
                 </div>
               </li>
               <li>
@@ -196,7 +196,7 @@ export default function Home() {
             <li>
               <span className="home-essential-dot home-essential-dot--core" aria-hidden="true" />
               <strong>Feed</strong>
-              <span>Nights and naps as they land — hypnograms, vibes, dreams, PRs.</span>
+              <span>Friends&apos; nights and naps, with hypnograms, vibes, dreams, and PRs.</span>
             </li>
             <li>
               <span className="home-essential-dot home-essential-dot--deep" aria-hidden="true" />
@@ -206,12 +206,12 @@ export default function Home() {
             <li>
               <span className="home-essential-dot home-essential-dot--rem" aria-hidden="true" />
               <strong>Compare</strong>
-              <span>Your sleep next to theirs, not a random population score.</span>
+              <span>Your sleep side by side with selected friends.</span>
             </li>
             <li>
               <span className="home-essential-dot home-essential-dot--accent" aria-hidden="true" />
               <strong>Challenges, clubs &amp; boards</strong>
-              <span>Race for sleep logged, keep a room for your people, and rank wearable nights.</span>
+              <span>Race friends for the most sleep logged, join a club, and rank wearable nights.</span>
             </li>
             <li>
               <span className="home-essential-dot home-essential-dot--awake" aria-hidden="true" />
