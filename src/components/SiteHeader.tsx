@@ -54,14 +54,6 @@ export default function SiteHeader() {
             ) : null}
           </div>
 
-          {!isLoggedIn ? (
-            <nav className="site-marketing-nav" aria-label="Site">
-              <NavLink to="/home">About</NavLink>
-              <NavLink to="/contact">Contact</NavLink>
-              <NavLink to="/privacy">Privacy</NavLink>
-            </nav>
-          ) : null}
-
           <div className="site-header-end">
             <div className="site-header-actions">
               {isLoggedIn ? (
@@ -78,7 +70,7 @@ export default function SiteHeader() {
                   <NavLink to="/download" className="site-header-btn site-header-btn--primary">
                     Get the app
                   </NavLink>
-                  <HeaderMenu showAdmin={false} adminActive={false} variant="hamburger" />
+                  <HeaderMenu showAdmin={false} adminActive={false} variant="snowman" />
                 </>
               )}
             </div>

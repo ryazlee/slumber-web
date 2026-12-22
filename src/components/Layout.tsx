@@ -1,15 +1,34 @@
-import { Link, Outlet } from 'react-router-dom';
+import { useEffect, type MouseEvent } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 const base = import.meta.env.BASE_URL;
 
+function scrollToTop() {
+  window.scrollTo(0, 0);
+}
+
+function scrollFooterLinkToTop(event: MouseEvent<HTMLElement>) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const link = target.closest('a');
+  if (!link || link.target === '_blank') return;
+  scrollToTop();
+}
+
 export default function Layout() {
+  const location = useLocation();
+
+  useEffect(() => {
+    scrollToTop();
+  }, [location.pathname, location.search]);
+
   return (
     <>
       <main className="site-main marketing-canvas">
         <Outlet />
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer" onClick={scrollFooterLinkToTop}>
         <div className="site-footer-inner content-wrap">
           <div className="site-footer-brand">
             <Link to="/" className="site-footer-lockup">
