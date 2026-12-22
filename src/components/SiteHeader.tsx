@@ -6,7 +6,6 @@ import AppBottomNav, { NavLabel, useBottomNavItems, usePrimaryNavItems } from '.
 import HeaderMenu from './HeaderMenu';
 import HeaderProfileLink from './HeaderProfileLink';
 import HeaderSearch from './HeaderSearch';
-import ThemeToggle from './ThemeToggle';
 
 const base = import.meta.env.BASE_URL;
 
@@ -27,7 +26,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header className="site-header">
+      <header className={`site-header${isLoggedIn ? '' : ' site-header--marketing'}`}>
         <div className={`site-header-bar content-wrap content-wrap--app${isLoggedIn ? ' site-header-bar--app' : ''}`}>
           <div className="site-header-start">
             <NavLink to={brandTarget} className="brand">
@@ -55,9 +54,16 @@ export default function SiteHeader() {
             ) : null}
           </div>
 
+          {!isLoggedIn ? (
+            <nav className="site-marketing-nav" aria-label="Site">
+              <NavLink to="/home">About</NavLink>
+              <NavLink to="/contact">Contact</NavLink>
+              <NavLink to="/privacy">Privacy</NavLink>
+            </nav>
+          ) : null}
+
           <div className="site-header-end">
             <div className="site-header-actions">
-              <ThemeToggle />
               {isLoggedIn ? (
                 <>
                   <HeaderSearch />
@@ -66,11 +72,11 @@ export default function SiteHeader() {
                 </>
               ) : (
                 <>
-                  <NavLink to="/download" className="site-header-btn site-header-btn--ghost">
-                    Download
-                  </NavLink>
-                  <NavLink to="/login" end className="site-header-btn site-header-btn--primary">
+                  <NavLink to="/login" end className="site-header-btn site-header-btn--ghost site-header-login">
                     Log in
+                  </NavLink>
+                  <NavLink to="/download" className="site-header-btn site-header-btn--primary">
+                    Get the app
                   </NavLink>
                   <HeaderMenu showAdmin={false} adminActive={false} variant="hamburger" />
                 </>

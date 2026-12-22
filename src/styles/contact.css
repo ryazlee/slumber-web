@@ -1,49 +1,53 @@
-/* Dedicated /contact — email is the action; the developer credit stays quiet. */
-
-.contact-email {
+.m-email {
+  display: inline-flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
-  align-self: center;
-  margin-top: clamp(28px, 5vh, 40px);
-  padding: 14px 22px;
-  min-width: min(100%, 18rem);
+  margin-top: 28px;
+  padding: 14px 18px;
+  min-width: min(100%, 22rem);
+  border-radius: 8px;
+  background: var(--cta-fill);
+  color: var(--cta-ink);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.contact-email:focus-visible {
-  outline: 2px solid var(--accent-bright);
+.m-email:hover {
+  background: var(--cta-fill-hover);
+  color: var(--cta-ink);
+  transform: translateY(-1px);
+}
+
+.m-email:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-.contact-email-label {
+.m-email-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.62;
 }
 
-.contact-email-address {
-  font-size: clamp(1.02rem, 3.2vw, 1.2rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.m-email-address {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
-.contact-delete-hint {
-  margin-top: 20px;
-  white-space: normal;
-}
-
 .contact-dev {
-  margin: clamp(36px, 7vh, 56px) 0 0;
-  font-size: 12px;
-  line-height: 1.4;
+  margin: 48px 0 0;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
 .contact-dev a {
   color: inherit;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
 }
 

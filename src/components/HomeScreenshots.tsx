@@ -3,7 +3,10 @@ import { homeScreenshots } from '../content/homeScreenshots';
 export default function HomeScreenshots() {
   return (
     <section className="home-screenshots" aria-labelledby="home-screenshots-title">
-      <h2 id="home-screenshots-title">Inside the app</h2>
+      <div className="home-section-head">
+        <p className="home-eyebrow">App preview</p>
+        <h2 id="home-screenshots-title">Inside the app</h2>
+      </div>
 
       <div className="home-screenshot-scroll" tabIndex={0}>
         {homeScreenshots.map((shot) => (

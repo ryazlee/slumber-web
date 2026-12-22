@@ -1,5 +1,6 @@
 import type { StageSegment } from '../lib/types';
 import PostStageMetrics from './post/PostStageMetrics';
+import PostVibe from './post/PostVibe';
 import SleepTimelineBar from './SleepTimelineBar';
 
 /** Sample overnight matching a typical good night (~7h 12m asleep). */
@@ -30,22 +31,30 @@ const HOME_DEMO_STAGES = {
 
 export default function HomeHypnogram() {
   return (
-    <div className="home-night-card">
-      <div className="home-night-top">
-        <div>
-          <p className="home-night-kicker">Last night</p>
-          <p className="home-night-duration">7h 12m</p>
+    <article className="post-card home-night-card" aria-label="Example sleep post">
+      <div className="home-night-head">
+        <span className="home-night-avatar" aria-hidden="true">A</span>
+        <div className="home-night-author">
+          <span className="home-night-handle">@alex</span>
+          <span className="home-night-meta">Last night · 2h ago</span>
         </div>
-        <p className="home-night-times">
-          <span>10:42 PM</span>
-          <span className="home-night-arrow" aria-hidden="true">
-            →
-          </span>
-          <span>6:31 AM</span>
-        </p>
+        <span className="home-night-device">Apple Watch</span>
       </div>
 
-      <div className="home-hypnogram">
+      <p className="home-night-title">Early night, no phone</p>
+
+      <div className="post-hypno-wrap home-hypnogram">
+        <div className="post-sleep-hero">
+          <div className="post-sleep-hero-lead">
+            <div className="post-sleep-hero-main">
+              <span className="post-sleep-duration">7h 12m</span>
+            </div>
+          </div>
+          <PostVibe vibe="CHARGED" showLabel />
+        </div>
+
+        <p className="post-schedule-meta">10:42 PM → 6:31 AM · 7h 49m in bed</p>
+
         <SleepTimelineBar
           segments={HOME_DEMO_SEGMENTS}
           bedtime="10:42 PM"
@@ -53,10 +62,16 @@ export default function HomeHypnogram() {
           variant="card"
           showClockLabels={false}
         />
+
         <div className="home-hypno-breakdown">
           <PostStageMetrics data={HOME_DEMO_STAGES} scrollable />
         </div>
       </div>
-    </div>
+
+      <div className="home-night-footer" aria-hidden="true">
+        <span>🫶 6</span>
+        <span>💬 2</span>
+      </div>
+    </article>
   );
 }

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { IoMoonOutline, IoSunnyOutline } from 'react-icons/io5';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useThemePreference } from '../context/ThemeContext';
 
 type Props = {
   showAdmin: boolean;
@@ -10,10 +12,13 @@ type Props = {
 
 export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }: Props) {
   const { session, signOut } = useAuth();
+  const { mode, setPreference } = useThemePreference();
   const isLoggedIn = Boolean(session);
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const isDark = mode === 'dark';
+  const ThemeIcon = isDark ? IoMoonOutline : IoSunnyOutline;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -56,6 +61,18 @@ export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }:
       </button>
       {open ? (
         <div id={menuId} className="header-menu-panel" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="header-menu-item header-menu-item--button header-menu-theme"
+            onClick={() => setPreference(isDark ? 'light' : 'dark')}
+          >
+            <span>Theme</span>
+            <span className="header-menu-theme-value">
+              <ThemeIcon aria-hidden size={14} />
+              {isDark ? 'Dark' : 'Light'}
+            </span>
+          </button>
           {showAdmin ? (
             <NavLink
               to="/admin"
@@ -69,11 +86,14 @@ export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }:
           <NavLink to="/home" role="menuitem" className="header-menu-item" onClick={() => setOpen(false)}>
             About
           </NavLink>
-          {isLoggedIn ? (
-            <NavLink to="/download" role="menuitem" className="header-menu-item" onClick={() => setOpen(false)}>
-              Download
+          {!isLoggedIn ? (
+            <NavLink to="/login" role="menuitem" className="header-menu-item" onClick={() => setOpen(false)}>
+              Log in
             </NavLink>
           ) : null}
+          <NavLink to="/download" role="menuitem" className="header-menu-item" onClick={() => setOpen(false)}>
+            Download
+          </NavLink>
           <NavLink to="/contact" role="menuitem" className="header-menu-item" onClick={() => setOpen(false)}>
             Contact
           </NavLink>
