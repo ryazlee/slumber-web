@@ -1,6 +1,6 @@
 export const prizeDrawingRulesMeta = {
   title: 'Prize drawing official rules',
-  updated: 'November 4, 2026',
+  updated: 'December 22, 2026',
 };
 
 export const prizeDrawingRulesSections = [
@@ -50,7 +50,7 @@ export const prizeDrawingRulesSections = [
   {
     heading: 'The drawing',
     body: [
-      'After the challenge ends (including the usual sync grace), Slumber exports qualified entries and a third party picks a winner at random. The drawing is not run inside the app.',
+      'When the challenge ends, Slumber exports qualified entries and a third party picks a winner at random. The drawing is not run inside the app. There is no extra sync period after the end date.',
       'Slumber may disqualify entries for fraud, ineligibility, or breaking these rules or the Terms of Service.',
     ],
   },

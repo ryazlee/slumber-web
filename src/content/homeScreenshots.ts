@@ -24,13 +24,13 @@ export const homeScreenshots: HomeScreenshot[] = [
     src: `${base}screenshots/stats.png`,
     alt: 'My Stats with this week, the last 30 days, sleep compatibility, and personal records',
     caption: 'Stats',
-    description: 'This week, the last 30 days, who you sleep like, and your records.',
+    description: 'This week, the last 30 days, who sleeps like you, and your records.',
   },
   {
     src: `${base}screenshots/compare.png`,
     alt: 'Compare tab with side-by-side sleep stats between friends',
     caption: 'Compare',
-    description: 'Side-by-side sleep metrics next to friends for easy compare.',
+    description: 'Side-by-side sleep stats with friends.',
   },
   {
     src: `${base}screenshots/challenges.png`,
