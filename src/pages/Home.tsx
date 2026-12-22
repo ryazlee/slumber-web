@@ -154,7 +154,7 @@ export default function Home() {
         <section className="home-feature-split" aria-labelledby="home-steps-title">
           <div className="home-feature-copy">
             <p className="home-eyebrow">Mornings</p>
-            <h2 id="home-steps-title">Last night, then the group.</h2>
+            <h2 id="home-steps-title">Share last night with friends</h2>
             <ol className="home-steps-stack">
               <li>
                 <span className="home-step-badge home-step-badge--core">01</span>
