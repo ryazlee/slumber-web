@@ -7,7 +7,7 @@ import { useThemePreference } from '../context/ThemeContext';
 type Props = {
   showAdmin: boolean;
   adminActive: boolean;
-  variant?: 'dots' | 'hamburger';
+  variant?: 'dots' | 'snowman';
 };
 
 export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }: Props) {
@@ -41,7 +41,7 @@ export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }:
       <button
         type="button"
         className={`header-menu-trigger${open ? ' header-menu-trigger--open' : ''}${
-          variant === 'hamburger' ? ' header-menu-trigger--hamburger' : ''
+          variant === 'snowman' ? ' header-menu-trigger--snowman' : ''
         }`}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -49,11 +49,9 @@ export default function HeaderMenu({ showAdmin, adminActive, variant = 'dots' }:
         aria-label="Menu"
         onClick={() => setOpen((v) => !v)}
       >
-        {variant === 'hamburger' ? (
-          <span className="header-menu-bars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+        {variant === 'snowman' ? (
+          <span className="header-menu-snowman" aria-hidden="true">
+            ⛄
           </span>
         ) : (
           '···'
