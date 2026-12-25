@@ -3,10 +3,10 @@
 
   python3 website/scripts/build-og-image.py
 
-Moon art lives in website/scripts/og-moon-art.png. The lockup icon is
-website/public/icon-512.png, published from assets/brand/icon/light.png by
-media/scripts/sync_website_brand.py. Headless Firefox by default (same as
-media/scripts/marketing-promo); --renderer chrome works too.
+Uses website/public/icon-512.png and the framed app screenshots in
+website/public/screenshots/ so the iMessage / Messenger link preview matches
+the current marketing site UI. Headless Chrome by default; --renderer firefox
+works too.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
-ART = HERE / 'og-moon-art.png'
 ICON = WEB / 'public' / 'icon-512.png'
+SHOTS = WEB / 'public' / 'screenshots'
 OUT = WEB / 'public' / 'og-image.png'
 
 FIREFOX = Path('/Applications/Firefox.app/Contents/MacOS/firefox')
@@ -53,7 +53,11 @@ SEGMENTS = [
 ]
 
 
-def page_html(art_data: str, icon_data: str) -> str:
+def b64(path: Path) -> str:
+    return base64.b64encode(path.read_bytes()).decode()
+
+
+def page_html(icon_data: str, shot_left: str, shot_center: str, shot_right: str) -> str:
     segs = ''.join(
         f'<span class="seg {kind}" style="flex:{mins}"></span>'
         for kind, mins in SEGMENTS
@@ -62,18 +66,21 @@ def page_html(art_data: str, icon_data: str) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 html, body {{
   width: {CSS_W}px;
   height: {CSS_H}px;
   overflow: hidden;
-  background: #050508;
+  background: #f4f1fa;
 }}
 body {{
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #f4f4f5;
+  color: #0f1117;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }}
@@ -82,94 +89,127 @@ body {{
   width: {CSS_W}px;
   height: {CSS_H}px;
   overflow: hidden;
-  background: #050508 url("data:image/png;base64,{art_data}") 86% 50% / cover no-repeat;
-}}
-.canvas::before {{
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #050508 0%,
-    rgba(5, 5, 8, 0.7) 24%,
-    rgba(5, 5, 8, 0.15) 46%,
-    transparent 60%
-  );
+  background:
+    radial-gradient(ellipse 62% 72% at 18% 12%, rgba(139, 92, 246, 0.24), transparent 68%),
+    radial-gradient(ellipse 56% 68% at 84% 18%, rgba(236, 72, 153, 0.19), transparent 68%),
+    radial-gradient(ellipse 58% 66% at 64% 92%, rgba(94, 156, 245, 0.20), transparent 70%),
+    linear-gradient(135deg, #f6f3fc 0%, #f9f8fc 52%, #f1eef9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 44px 0 76px;
 }}
 .copy {{
   position: relative;
-  z-index: 1;
-  height: 100%;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 0 0 8px 72px;
-  max-width: 620px;
+  align-items: flex-start;
+  max-width: 520px;
 }}
 .lockup {{
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: 18px;
+  margin-bottom: 24px;
 }}
 .icon {{
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
   display: block;
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.10);
+    0 12px 28px rgba(123, 63, 160, 0.24),
+    0 0 0 1px rgba(15, 17, 23, 0.06);
 }}
 .wordmark {{
-  font-size: 64px;
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 0.88;
-}}
-.tag {{
-  font-size: 28px;
+  font-size: 86px;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: #e4e4e7;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: #0f1117;
 }}
-.tag em {{
-  font-style: normal;
-  font-weight: 700;
-  color: #c084fc;
-}}
-.lead {{
-  margin-top: 14px;
-  font-size: 18px;
-  font-weight: 500;
+h1 {{
+  font-family: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1.02;
   letter-spacing: -0.02em;
-  line-height: 1.35;
-  color: #a1a1aa;
-  max-width: 22em;
+  color: #0f1117;
+}}
+h1 em {{
+  font-style: italic;
+  color: #7b3fa0;
 }}
 .bar {{
   display: flex;
-  width: 360px;
-  height: 10px;
-  margin-top: 22px;
+  width: 340px;
+  height: 11px;
+  margin-top: 30px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 8px 24px rgba(168, 85, 199, 0.22);
+  background: rgba(15, 17, 23, 0.08);
+  box-shadow: 0 6px 18px rgba(123, 63, 160, 0.16);
 }}
 .seg {{ height: 100%; min-width: 0; }}
 .seg.core {{ background: #5e9cf5; }}
 .seg.deep {{ background: #8b5cf6; }}
 .seg.rem {{ background: #ec4899; }}
 .seg.awake {{ background: #636366; }}
-.foot {{
-  margin-top: 16px;
-  font-size: 12px;
+
+.pill {{
+  display: inline-flex;
+  align-items: center;
+  margin-top: 22px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 17, 23, 0.09);
+  background: rgba(255, 255, 255, 0.88);
+  color: #3f4552;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #71717a;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 8px rgba(15, 17, 23, 0.05);
+}}
+
+.fan {{
+  position: relative;
+  z-index: 1;
+  width: 550px;
+  height: 630px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}}
+.phone {{
+  position: absolute;
+}}
+.phone img {{
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 28px 48px rgba(24, 16, 48, 0.24));
+}}
+.phone--left {{
+  width: 242px;
+  left: 6px;
+  bottom: -98px;
+  transform: rotate(-7deg);
+  z-index: 1;
+}}
+.phone--right {{
+  width: 242px;
+  right: 2px;
+  bottom: -98px;
+  transform: rotate(7deg);
+  z-index: 1;
+}}
+.phone--center {{
+  width: 292px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -64px;
+  z-index: 2;
 }}
 </style>
 </head>
@@ -177,13 +217,23 @@ body {{
 <div class="canvas">
   <div class="copy">
     <div class="lockup">
-      <img class="icon" src="data:image/png;base64,{icon_data}" width="56" height="56" alt="">
-      <div class="wordmark">Slumber</div>
+      <img class="icon" src="data:image/png;base64,{icon_data}" width="80" height="80" alt="">
+      <span class="wordmark">Slumber</span>
     </div>
-    <p class="tag">Sleep socially, <em>together.</em></p>
-    <p class="lead">Post last night and see how your friends actually slept.</p>
+    <h1>Sleep socially, <em>together.</em></h1>
     <div class="bar">{segs}</div>
-    <p class="foot">Free on iOS &amp; Android</p>
+    <span class="pill">Free on iOS &amp; Android</span>
+  </div>
+  <div class="fan">
+    <div class="phone phone--left">
+      <img src="data:image/png;base64,{shot_left}" alt="">
+    </div>
+    <div class="phone phone--right">
+      <img src="data:image/png;base64,{shot_right}" alt="">
+    </div>
+    <div class="phone phone--center">
+      <img src="data:image/png;base64,{shot_center}" alt="">
+    </div>
   </div>
 </div>
 </body>
@@ -257,21 +307,28 @@ def downsample(src: Path, dest: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--renderer', choices=('firefox', 'chrome'), default='firefox')
+    ap.add_argument('--renderer', choices=('firefox', 'chrome'), default='chrome')
     ap.add_argument('--out', type=Path, default=OUT)
     args = ap.parse_args()
 
     browser = FIREFOX if args.renderer == 'firefox' else CHROME
     if not browser.exists():
-        raise SystemExit(f'{args.renderer} not found at {browser}')
-    if not ART.exists():
-        raise SystemExit(f'missing moon art: {ART}')
+        other = CHROME if args.renderer == 'firefox' else FIREFOX
+        if other.exists():
+            args.renderer = 'chrome' if args.renderer == 'firefox' else 'firefox'
+        else:
+            raise SystemExit(f'{args.renderer} not found at {browser}')
     if not ICON.exists():
         raise SystemExit(f'missing app icon: {ICON}')
 
-    art_data = base64.b64encode(ART.read_bytes()).decode()
-    icon_data = base64.b64encode(ICON.read_bytes()).decode()
-    html = page_html(art_data, icon_data)
+    shot_left = SHOTS / 'stats.png'
+    shot_center = SHOTS / 'feed.png'
+    shot_right = SHOTS / 'challenges.png'
+    for p in (shot_left, shot_center, shot_right):
+        if not p.exists():
+            raise SystemExit(f'missing screenshot: {p}')
+
+    html = page_html(b64(ICON), b64(shot_left), b64(shot_center), b64(shot_right))
     render = render_firefox if args.renderer == 'firefox' else render_chrome
 
     with tempfile.TemporaryDirectory() as td:
