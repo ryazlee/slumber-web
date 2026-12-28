@@ -27,7 +27,7 @@ npm install && npm run dev
 | `/` | No | Marketing home — store CTAs; signed-in users get a “See your feed” link |
 | `/login` | Login | Web sign-in — email OTP, Google, magic link; redirects to `/feed` when signed in |
 | `/login-callback` | — | Supabase auth return (magic link + Google OAuth) |
-| `/feed` | Yes | Friends feed — kudos + comments; stage metrics on one line (dynamic sizing) |
+| `/feed` | Yes | Friends feed — posts sit on the page background with a line between nights; kudos + comments; stage metrics on one line (dynamic sizing) |
 | `/profile` | Yes | Your profile and recent posts (header avatar; not a tab) |
 | `/social` | Yes | Redirects to Leaderboards (`/social/global`) |
 | `/social/global` | Yes | Leaderboards — All-time (default) / Weekly (rolling last 7 days); one Rank by metric (Avg hours / Deep / REM / Core / Dream rate); optional club scope; place Δ vs board 7 days ago |

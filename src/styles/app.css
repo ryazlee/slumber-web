@@ -96,7 +96,12 @@
   }
 
   .post-list {
-    gap: 12px;
+    gap: 0;
+  }
+
+  .post-list .post-card {
+    padding: 14px 0;
+    border-radius: 0;
   }
 
   .sleep-hypnogram-wrap {
@@ -747,6 +752,10 @@
   max-width: 100%;
 }
 
+.post-list {
+  gap: 0;
+}
+
 .challenge-sections {
   display: grid;
   gap: 6px;
@@ -774,7 +783,7 @@
 .post-night-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 0;
   min-width: 0;
   max-width: 100%;
 }
@@ -802,6 +811,20 @@
 .post-card--clickable:hover {
   border-color: var(--border-strong);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.post-list .post-card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 0 18px;
+}
+
+.post-list .post-card--clickable:hover {
+  border-color: var(--border-strong);
+  box-shadow: none;
 }
 
 
@@ -1218,11 +1241,6 @@
 .post-detail-page .post-card {
   margin-top: 4px;
 }
-
-.post-card--latest {
-  border-color: var(--success-mid, #3d9a6a);
-}
-
 
 .post-detail-page-header {
   margin-bottom: 16px;

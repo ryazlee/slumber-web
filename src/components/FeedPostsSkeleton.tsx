@@ -11,16 +11,13 @@ type Props = {
 
 export default function FeedPostsSkeleton({ count = 3, withSpinner = true }: Props) {
   const content = (
-    <Stack spacing={1.25} aria-label={withSpinner ? undefined : 'Loading posts'}>
+    <Stack spacing={0} aria-label={withSpinner ? undefined : 'Loading posts'}>
       {Array.from({ length: count }, (_, index) => (
         <Box
           key={index}
           sx={{
-            bgcolor: 'background.paper',
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 2,
-            p: 2,
+            py: 2,
+            borderBottom: '1px solid var(--border-strong)',
           }}
         >
           <Stack spacing={2}>

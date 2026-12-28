@@ -25,7 +25,6 @@ type SleepPostCardProps = {
   post: SleepPost;
   showAuthor?: boolean;
   clickable?: boolean;
-  isLatestPost?: boolean;
   stacked?: boolean;
   defaultCommentsOpen?: boolean;
   onSocialPatch?: (postId: string, patch: PostSocialPatch) => void;
@@ -35,7 +34,6 @@ export default function SleepPostCard({
   post,
   showAuthor = true,
   clickable = true,
-  isLatestPost = false,
   stacked = false,
   defaultCommentsOpen = false,
   onSocialPatch,
@@ -68,7 +66,7 @@ export default function SleepPostCard({
   const postDetailLabel = `View post: ${displayTitle}`;
 
   return (
-    <article className={`post-card${clickable ? ' post-card--clickable' : ''}${isLatestPost ? ' post-card--latest' : ''}`}>
+    <article className={`post-card${clickable ? ' post-card--clickable' : ''}`}>
       <header className="post-card-header">
         {showAuthor && (
           <div className="post-card-author" data-post-interactive>

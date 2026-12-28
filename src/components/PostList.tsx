@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 import SleepPostCard from './SleepPostCard';
-import { buildLatestPostIdsByUser, isLatestSleepPost } from '../lib/latestSleepPost';
 import { groupSleepPostsByNight } from '../lib/sessionPost';
-import { useLocalMidnightInvalidation } from '../hooks/useLocalMidnightInvalidation';
 import FeedPostsSkeleton from './FeedPostsSkeleton';
 import type { PostSocialPatch } from './PostSocial';
 import type { SleepPost } from '../lib/types';
@@ -30,8 +28,6 @@ export default function PostList({
   onLoadMore,
   onPatchPost,
 }: PostListProps) {
-  const todayISO = useLocalMidnightInvalidation();
-  const latestPostIds = useMemo(() => buildLatestPostIdsByUser(posts), [posts]);
   const nightGroups = useMemo(() => groupSleepPostsByNight(posts), [posts]);
 
   return (
@@ -52,7 +48,6 @@ export default function PostList({
             <SleepPostCard
               post={group.primary}
               showAuthor={showAuthor}
-              isLatestPost={isLatestSleepPost(group.primary, latestPostIds, todayISO)}
               stacked={group.naps.length > 0}
               onSocialPatch={onPatchPost}
             />
@@ -61,7 +56,6 @@ export default function PostList({
                 key={nap.id}
                 post={nap}
                 showAuthor={showAuthor}
-                isLatestPost={isLatestSleepPost(nap, latestPostIds, todayISO)}
                 stacked
                 onSocialPatch={onPatchPost}
               />
