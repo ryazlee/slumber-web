@@ -48,9 +48,11 @@ function invalidateSocial(
 ) {
   void qc.invalidateQueries({ queryKey: queryKeys.friends });
   void qc.invalidateQueries({ queryKey: queryKeys.friendRequests });
+  void qc.invalidateQueries({ queryKey: queryKeys.communityMembers });
   if (counterpartUserId) {
     void qc.invalidateQueries({ queryKey: queryKeys.profile(counterpartUserId) });
     void qc.invalidateQueries({ queryKey: queryKeys.userPosts(counterpartUserId) });
+    void qc.invalidateQueries({ queryKey: queryKeys.communityCanViewPosts(counterpartUserId) });
   }
 }
 

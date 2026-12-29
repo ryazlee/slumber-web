@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useIsModerator } from '../hooks/useAdmin';
 import { useBoardUnreadBadges } from '../hooks/useBoardUnreadBadges';
+import { useCommunityBoardUnread } from '../hooks/useCommunity';
 import {
   ADMIN_NAV_ITEM,
   isNavActive,
@@ -16,14 +17,14 @@ function bottomTabClass(active: boolean) {
 function withBoardBadges(
   items: PrimaryNavItem[],
   challengeBoardUnread: number,
-  clubBoardUnread: number,
+  socialBoardUnread: number,
 ): PrimaryNavItem[] {
   return items.map((item) => {
     if (item.to === '/challenges') {
       return { ...item, badgeCount: challengeBoardUnread };
     }
     if (item.to === '/social') {
-      return { ...item, badgeCount: clubBoardUnread };
+      return { ...item, badgeCount: socialBoardUnread };
     }
     return item;
   });
@@ -33,21 +34,23 @@ export function useBottomNavItems(): PrimaryNavItem[] {
   const { session } = useAuth();
   const moderatorQuery = useIsModerator(Boolean(session));
   const { challengeBoardUnread, clubBoardUnread } = useBoardUnreadBadges(Boolean(session));
+  const communityBoardUnread = useCommunityBoardUnread(Boolean(session));
   const items = [...MAIN_NAV_ITEMS];
   if (moderatorQuery.data === true) {
     items.push(ADMIN_NAV_ITEM);
   }
-  return withBoardBadges(items, challengeBoardUnread, clubBoardUnread);
+  return withBoardBadges(items, challengeBoardUnread, clubBoardUnread + communityBoardUnread);
 }
 
 export function usePrimaryNavItems(): PrimaryNavItem[] {
   const { session } = useAuth();
   const moderatorQuery = useIsModerator(Boolean(session));
   const { challengeBoardUnread, clubBoardUnread } = useBoardUnreadBadges(Boolean(session));
+  const communityBoardUnread = useCommunityBoardUnread(Boolean(session));
   const items = moderatorQuery.data === true
     ? [...MAIN_NAV_ITEMS, ADMIN_NAV_ITEM]
     : [...MAIN_NAV_ITEMS];
-  return withBoardBadges(items, challengeBoardUnread, clubBoardUnread);
+  return withBoardBadges(items, challengeBoardUnread, clubBoardUnread + communityBoardUnread);
 }
 
 function NavLabel({ label, badgeCount }: { label: string; badgeCount?: number }) {

@@ -38,4 +38,10 @@ export const homeScreenshots: HomeScreenshot[] = [
     caption: 'Challenges',
     description: 'Race friends for most sleep logged, with ranks and contributing posts.',
   },
+  {
+    src: `${base}screenshots/community.png`,
+    alt: 'California community with people, share posts, and member list',
+    caption: 'Community',
+    description: 'Confirm a country or US state, then see people, shared nights, and a board.',
+  },
 ];

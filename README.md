@@ -1,6 +1,6 @@
 # Slumber Web
 
-Public web surfaces for Slumber — marketing pages, a signed-in app view (feed, profiles, challenges, kudos, comments), and the admin dashboard. Source lives in this folder on disk for convenience; it deploys from its own public GitHub repo (nested git in `website/`).
+Public web surfaces for Slumber — marketing pages, a signed-in app view (feed, profiles, community, challenges, kudos, comments), and the admin dashboard. Source lives in this folder on disk for convenience; it deploys from its own public GitHub repo (nested git in `website/`).
 
 The main Slumber app repo only tracks this README; all other `website/*` files are gitignored here and live in the public repo.
 
@@ -33,6 +33,7 @@ npm install && npm run dev
 | `/social/global` | Yes | Leaderboards — All-time (default) / Weekly (rolling last 7 days); one Rank by metric (Avg hours / Deep / REM / Core / Dream rate); optional club scope; place Δ vs board 7 days ago |
 | `/social/clubs` | Yes | Clubs you’re in, plus club analytics (last night, 7 days, 30 days) |
 | `/social/friends` | Yes | Friends list + inbound requests |
+| `/social/community` | Yes | Regional community — confirm a country or US state; People / Feed / Board; share posts with members |
 | `/stats` | Yes | My Stats — this week, last 30 days, sleep compatibility, personal records, lifetime, dreams, monthly recap |
 | `/stats/compare` | Yes | Friend compare table (wearable-only; bedtime/wake not rankable) |
 | `/challenges` | Yes | Active and completed challenges |

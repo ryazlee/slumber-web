@@ -18,6 +18,8 @@ export type CompareOptionsPanelProps = {
   onToggleMetric: (id: string) => void;
   onSelectAllMetrics: () => void;
   onResetMetrics: () => void;
+  onClearPeople: () => void;
+  onSelectAllPeople: () => void;
   pickerTab?: 'people' | 'metrics';
   onPickerTabChange?: (tab: 'people' | 'metrics') => void;
 };
@@ -96,9 +98,39 @@ function PeopleList({
   friends,
   people,
   onTogglePerson,
-}: Pick<CompareOptionsPanelProps, 'me' | 'friends' | 'people' | 'onTogglePerson'>) {
+  onClearPeople,
+  onSelectAllPeople,
+}: Pick<
+  CompareOptionsPanelProps,
+  'me' | 'friends' | 'people' | 'onTogglePerson' | 'onClearPeople' | 'onSelectAllPeople'
+>) {
+  const allPeopleSelected = Boolean(me || friends.length > 0)
+    && (!me || people.includes(me.id))
+    && friends.every((friend) => people.includes(friend.id));
+
   return (
     <>
+      <div className="compare-metrics-toolbar">
+        <span className="app-muted">{people.length} selected</span>
+        <span className="compare-metrics-actions">
+          <button
+            type="button"
+            className="compare-link-btn"
+            disabled={allPeopleSelected}
+            onClick={onSelectAllPeople}
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            className="compare-link-btn"
+            disabled={people.length === 0}
+            onClick={onClearPeople}
+          >
+            Clear all
+          </button>
+        </span>
+      </div>
       {me ? (
         <PersonRow
           id={me.id}
@@ -203,6 +235,8 @@ export default function CompareOptionsPanel({
   onToggleMetric,
   onSelectAllMetrics,
   onResetMetrics,
+  onClearPeople,
+  onSelectAllPeople,
   pickerTab = 'people',
   onPickerTabChange,
 }: CompareOptionsPanelProps) {
@@ -234,6 +268,8 @@ export default function CompareOptionsPanel({
             friends={friends}
             people={people}
             onTogglePerson={onTogglePerson}
+            onClearPeople={onClearPeople}
+            onSelectAllPeople={onSelectAllPeople}
           />
         </div>
       ) : (

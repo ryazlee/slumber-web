@@ -148,8 +148,8 @@ export type Comment = {
   pending?: boolean;
 };
 
-/** Polymorphic message-board entity (challenge race or sleep club). */
-export type BoardEntityType = 'challenge' | 'club';
+/** Polymorphic message-board entity (challenge race, sleep club, or regional community). */
+export type BoardEntityType = 'challenge' | 'club' | 'community';
 
 /** Flat board message. Heart likes match comment likes. */
 export type BoardMessage = {

@@ -28,7 +28,7 @@ export default function AppEntry() {
       <AccentBubbles />
       <main className="login-page-main">
         <LoginForm
-          description="Browse your feed, social, stats, and challenges and leave kudos and comments. Log sleep, accept invites, and manage friends in the mobile app. Use the email tied to your Slumber account."
+          description="Browse your feed, social, community, stats, and challenges and leave kudos and comments. Log sleep, accept invites, and manage friends in the mobile app. Use the email tied to your Slumber account."
         />
         <p className="login-page-foot">
           <Link to="/">← Back to Slumber</Link>

@@ -6,6 +6,11 @@ import Avatar from '../../components/Avatar';
 import FeedPostsSkeleton from '../../components/FeedPostsSkeleton';
 import PostList from '../../components/PostList';
 import { useAuth } from '../../context/AuthContext';
+import {
+  useCanViewUserPosts,
+  useCommunityMembers,
+  useCommunityState,
+} from '../../hooks/useCommunity';
 import { useProfile } from '../../hooks/useProfile';
 import {
   useAcceptFriendRequest,
@@ -44,8 +49,26 @@ export default function Profile() {
     : friendActionError
       ? 'Could not update friend request.'
       : null;
+  const isFriend = profileQuery.data?.friendStatus === 'friends';
+  const shareQuery = useCanViewUserPosts(
+    profileUserId,
+    Boolean(profileUserId) && !isOwnProfile && !isFriend,
+  );
+  const communityStateQuery = useCommunityState(!isOwnProfile);
+  const communityMembersQuery = useCommunityMembers(
+    !isOwnProfile && Boolean(communityStateQuery.data?.communityId),
+  );
+  const communityMember = communityMembersQuery.data?.find((member) => member.userId === profileUserId);
+  const communityChip = !isOwnProfile && communityMember && !isFriend && communityStateQuery.data?.communityLabel
+    ? `${communityStateQuery.data.communityLabel} · not friends yet`
+    : null;
+  const visibilityPending = !isOwnProfile && !isFriend && shareQuery.isLoading;
   const canViewPosts = Boolean(
-    profileQuery.data && (profileQuery.data.isOwnProfile || profileQuery.data.friendStatus === 'friends'),
+    profileQuery.data && (
+      profileQuery.data.isOwnProfile
+      || isFriend
+      || shareQuery.data === true
+    ),
   );
   const {
     posts,
@@ -119,6 +142,7 @@ export default function Profile() {
           {profile.userRoles?.length ? (
             <p className="profile-role-label">{formatRoleList(profile.userRoles)}</p>
           ) : null}
+          {communityChip ? <p className="community-profile-chip">{communityChip}</p> : null}
           <p className="app-muted">
             {profile.friendsCount} friends
             {canViewPosts ? ` · ${profile.postsCount} nights` : ''}
@@ -223,7 +247,7 @@ export default function Profile() {
         <PostList
           posts={posts}
           showAuthor={false}
-          loading={postsLoading}
+          loading={postsLoading || visibilityPending}
           loadingMore={loadingMore}
           error={postsError}
           hasMore={hasMore}
@@ -232,7 +256,9 @@ export default function Profile() {
           emptyMessage={
             canViewPosts
               ? 'No posts yet.'
-              : 'Sleep posts are only visible to friends.'
+              : communityMember
+                ? `${profile.username} hasn’t shared nights with the ${communityStateQuery.data?.communityLabel ?? ''} community. Add friend to see their sleep log if they accept.`
+                : 'Sleep posts are only visible to friends.'
           }
         />
       </section>

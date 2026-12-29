@@ -58,7 +58,7 @@ export type PostRow = {
 };
 
 /** Supabase infers `GenericStringError[]` for dynamic `.select()` strings — narrow at the boundary. */
-function toPostRows(data: unknown): PostRow[] {
+export function toPostRows(data: unknown): PostRow[] {
   if (!Array.isArray(data)) return [];
   return data as PostRow[];
 }

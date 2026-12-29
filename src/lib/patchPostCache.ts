@@ -57,6 +57,10 @@ export function patchPostInCache(
     );
   }
 
+  qc.setQueryData(queryKeys.communityFeed, (old) =>
+    patchInfinitePages(old as InfinitePostsData | undefined, postId, patch),
+  );
+
   qc.setQueryData(queryKeys.post(postId), (old: SleepPost | null | undefined) =>
     patchSinglePost(old, patch),
   );

@@ -175,5 +175,10 @@ export function useCompareSetup() {
     toggleDraftMetric: (id: string) => setDraftMetricIds((prev) => toggleCompareMetric(prev, id)),
     selectAllMetrics: () => setDraftMetricIds([...ALL_COMPARE_METRIC_IDS]),
     resetMetrics: () => setDraftMetricIds(DEFAULT_COMPARE_METRIC_IDS),
+    clearPeople: () => setDraftPeople([]),
+    selectAllPeople: () => setDraftPeople([
+      ...(user?.id ? [user.id] : []),
+      ...friends.map((friend) => friend.id),
+    ]),
   };
 }

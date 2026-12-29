@@ -49,6 +49,7 @@ export function useMarkBoardMessagesRead() {
     }) => markBoardMessagesRead(entityType, entityId),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: queryKeys.boardUnreadBadges });
+      void qc.invalidateQueries({ queryKey: [...queryKeys.boardUnreadBadges, 'community'] });
     },
   });
 }

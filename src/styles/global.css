@@ -1524,7 +1524,7 @@ h1 {
 @media (min-width: 900px) {
   .home-screenshot-scroll {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     overflow: visible;
     scroll-snap-type: none;
   }

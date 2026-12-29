@@ -35,6 +35,7 @@ import MyStats from './pages/app/MyStats';
 import PostDetail from './pages/app/PostDetail';
 import Profile from './pages/app/Profile';
 import SocialClubs from './pages/app/SocialClubs';
+import SocialCommunity from './pages/app/SocialCommunity';
 import SocialFriends from './pages/app/SocialFriends';
 import SocialGlobal from './pages/app/SocialGlobal';
 import SocialLayout from './pages/app/SocialLayout';
@@ -130,6 +131,7 @@ export default function App() {
             <Route path="global" element={<SocialGlobal />} />
             <Route path="clubs" element={<SocialClubs />} />
             <Route path="friends" element={<SocialFriends />} />
+            <Route path="community" element={<SocialCommunity />} />
           </Route>
           <Route path="compare" element={<Navigate to="/stats/compare" replace />} />
           <Route path="social/compare" element={<Navigate to="/stats/compare" replace />} />

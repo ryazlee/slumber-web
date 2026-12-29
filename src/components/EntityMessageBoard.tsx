@@ -23,7 +23,7 @@ type Props = {
 };
 
 /**
- * Collapsible flat message board for a challenge or club (web).
+ * Collapsible flat message board for a challenge, club, or community (web).
  * Comments-style ascending list; opening marks the board read.
  */
 export default function EntityMessageBoard({

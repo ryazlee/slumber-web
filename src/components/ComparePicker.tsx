@@ -2,7 +2,7 @@ import CompareOptionsPanel from './CompareOptionsPanel';
 import type { CompareOptionsPanelProps } from './CompareOptionsPanel';
 import Popup from './Popup';
 
-type Props = Omit<CompareOptionsPanelProps, 'layout'> & {
+type Props = CompareOptionsPanelProps & {
   open: boolean;
   onClose: () => void;
   onApply: () => void;

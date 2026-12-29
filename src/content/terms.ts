@@ -1,13 +1,13 @@
 export const termsMeta = {
   title: 'Terms of Service',
-  updated: 'December 22, 2026',
+  updated: 'December 29, 2026',
 };
 
 export const termsSections = [
   {
     heading: 'The short version',
     body: [
-      'Slumber is a social sleep-tracking app for iOS and Android, with an optional website. You can sync nights and naps from Apple Health, Health Connect, or Google Health, log sleep by hand, add notes and context, and share with friends you approve. You can also join clubs, compare sleep, see who you sleep most like, open a monthly recap, appear on leaderboards, race in challenges, and join prize drawings. By using Slumber you agree to these terms.',
+      'Slumber is a social sleep-tracking app for iOS and Android, with an optional website. You can sync nights and naps from Apple Health, Health Connect, or Google Health, log sleep by hand, add notes and context, and share with friends you approve. You can also join clubs, confirm a country or US state to join a regional community, compare sleep, see who you sleep most like, open a monthly recap, appear on leaderboards, race in challenges, and join prize drawings. By using Slumber you agree to these terms.',
     ],
   },
   {
@@ -28,7 +28,7 @@ export const termsSections = [
   {
     heading: 'Your content',
     body: [
-      'You own the sleep logs, photos, notes, dreams, and messages you post. You grant Slumber a license to store, display, and process that content so the product works: showing your feed, stats, Compare, clubs, leaderboards, challenges, message boards, notifications, share images, and the web companion.',
+      'You own the sleep logs, photos, notes, dreams, and messages you post. You grant Slumber a license to store, display, and process that content so the product works: showing your feed, stats, Compare, clubs, regional communities, leaderboards, challenges, message boards, notifications, share images, and the web companion.',
       'Don\'t post anything illegal, harassing, or that violates someone else\'s rights. We can remove content and suspend accounts that break these rules or that get valid abuse reports.',
       'Sleep metrics pulled from Apple Health, Health Connect, or Google Health are tied to your device or account data. You can edit titles, notes, tags, and privacy settings, but the underlying sleep numbers come from the source you connected. Each wearable session is logged as an overnight or a nap from that source. You cannot change the kind yourself.',
       'You can also log sleep by hand when you have no wearable data. Manual logs appear in the feed and count toward your log streak. They do not count toward stats, Compare, personal records, leaderboards, club analytics, or challenge scoring.',
@@ -41,6 +41,7 @@ export const termsSections = [
     body: [
       'Slumber uses mutual friend requests. Both people have to accept before either sees the other\'s posts in the feed.',
       'Posts default to visible to friends. You can mark a post private (hidden from friends\' feeds; tagged sleep buddies can still open it) or blur a dream entry. Mentioned friends may see a short indicator when they are named in a blurred dream.',
+      'If you share posts with a regional community, members of that community can see those shared nights even when you are not friends.',
       'When you tag a friend as a sleep buddy, they have to accept before the tag appears to other people.',
       'Personal-record chips on posts are on by default. You can hide best or worst records from friends in Settings. You still see your own.',
       'Private wearable nights are hidden from the feed and from Compare, but can still count toward challenges, leaderboards, and club analytics.',
@@ -56,6 +57,14 @@ export const termsSections = [
       'Club analytics may summarize members\' wearable sleep, including private nights, as averages and similar stats. Last-night views are available to members; longer ranges may be Premium.',
       'Accepted members can use the club message board. Those messages are visible to other accepted members of that club.',
       'Owners and admins can invite people in-app or with a shareable link. You can leave a club; owners can delete it.',
+    ],
+  },
+  {
+    heading: 'Regional communities',
+    body: [
+      'You can confirm a country, or a US state, to join that place\'s community. Confirming a place is not sharing a street address.',
+      'Members of the same community can see each other on the people list and use the community message board. Sleep posts stay off the community feed unless you turn on Share posts. Private nights stay hidden. Friends still see your posts the way they do today.',
+      'You can change your confirmed place or leave the community at any time.',
     ],
   },
   {
@@ -130,7 +139,7 @@ export const termsSections = [
   {
     heading: 'The website',
     body: [
-      'Signed-in users can use the website to browse the feed, profile, stats, Compare, Leaderboards, Clubs, Friends, and challenges, and to leave kudos, comments, and club or challenge messages. Sleep logging, health sync, contacts matching, auto-publish, the iPhone Home Screen widget, Lights out, and most privacy toggles remain in the mobile app.',
+      'Signed-in users can use the website to browse the feed, profile, stats, Compare, Leaderboards, Clubs, Friends, Community, and challenges, and to leave kudos, comments, and club, challenge, or community messages. Sleep logging, health sync, contacts matching, auto-publish, the iPhone Home Screen widget, Lights out, and most privacy toggles remain in the mobile app.',
     ],
   },
   {

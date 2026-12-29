@@ -76,7 +76,9 @@ export function useAddComment(postId: string) {
         nextCount = (cachedPost.commentCount ?? 0) + 1;
       } else {
         const feed = qc.getQueryData<{ pages: SleepPost[][] }>(queryKeys.feed);
-        const fromFeed = feed?.pages.flat().find((p) => p.id === postId);
+        const community = qc.getQueryData<{ pages: SleepPost[][] }>(queryKeys.communityFeed);
+        const fromFeed = feed?.pages.flat().find((p) => p.id === postId)
+          ?? community?.pages.flat().find((p) => p.id === postId);
         nextCount = (fromFeed?.commentCount ?? 0) + 1;
       }
       patchPostInCache(qc, postId, { commentCount: nextCount }, { userPosts: 'all' });
@@ -147,7 +149,9 @@ export function useDeleteComment(postId: string) {
         nextCount = Math.max(0, (cachedPost.commentCount ?? 0) - 1);
       } else {
         const feed = qc.getQueryData<{ pages: SleepPost[][] }>(queryKeys.feed);
-        const fromFeed = feed?.pages.flat().find((p) => p.id === postId);
+        const community = qc.getQueryData<{ pages: SleepPost[][] }>(queryKeys.communityFeed);
+        const fromFeed = feed?.pages.flat().find((p) => p.id === postId)
+          ?? community?.pages.flat().find((p) => p.id === postId);
         nextCount = Math.max(0, (fromFeed?.commentCount ?? 0) - 1);
       }
       patchPostInCache(qc, postId, { commentCount: nextCount }, { userPosts: 'all' });

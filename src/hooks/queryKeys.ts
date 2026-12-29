@@ -19,6 +19,10 @@ export const queryKeys = {
   challenge: (id: string) => ['challenge', id] as const,
   friends: ['friends'] as const,
   friendRequests: ['friend-requests'] as const,
+  communityState: ['community-state'] as const,
+  communityMembers: ['community-members'] as const,
+  communityFeed: ['community-feed'] as const,
+  communityCanViewPosts: (userId: string) => ['community-can-view-posts', userId] as const,
   clubs: ['clubs'] as const,
   clubMembers: (clubId: string) => ['club-members', clubId] as const,
   globalSleepLeaderboard: (period: 'weekly' | 'all_time' = 'all_time', clubId: string | null = null) =>

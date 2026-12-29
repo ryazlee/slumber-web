@@ -712,7 +712,7 @@
   margin-top: 10px;
 }
 
-/* Screenshots gallery — mobile horizontal snap carousel, desktop 5-up showcase */
+/* Screenshots gallery — mobile horizontal snap carousel, desktop 6-up showcase */
 .home-screenshots .home-section-head {
   text-align: center;
   margin-inline: auto;
@@ -934,7 +934,7 @@
 
   .home-screenshot-scroll {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     overflow: visible;
     scroll-snap-type: none;
     margin-inline: 0;

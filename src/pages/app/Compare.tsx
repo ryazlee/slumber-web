@@ -29,6 +29,8 @@ export default function Compare() {
     toggleDraftMetric,
     selectAllMetrics,
     resetMetrics,
+    clearPeople,
+    selectAllPeople,
   } = useCompareSetup();
 
   const errorMessage = getOptionalQueryErrorMessage(error, 'Could not load compare data.');
@@ -103,6 +105,8 @@ export default function Compare() {
         onToggleMetric={toggleDraftMetric}
         onSelectAllMetrics={selectAllMetrics}
         onResetMetrics={resetMetrics}
+        onClearPeople={clearPeople}
+        onSelectAllPeople={selectAllPeople}
         pickerTab={pickerTab}
         onPickerTabChange={setPickerTab}
       />

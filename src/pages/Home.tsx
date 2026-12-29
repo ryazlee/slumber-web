@@ -72,7 +72,7 @@ const DEVICES = [
   },
 ] as const;
 
-const HERO_FAN = [homeScreenshots[2], homeScreenshots[0], homeScreenshots[4]];
+const HERO_FAN = [homeScreenshots[2], homeScreenshots[0], homeScreenshots[5]];
 
 export default function Home() {
   const { session } = useAuth();
@@ -210,8 +210,8 @@ export default function Home() {
             </li>
             <li>
               <span className="home-essential-dot home-essential-dot--accent" aria-hidden="true" />
-              <strong>Challenges, clubs &amp; boards</strong>
-              <span>Race friends for the most sleep logged, join a club, and rank wearable nights.</span>
+              <strong>Challenges, clubs &amp; community</strong>
+              <span>Race friends, join a club, and meet people in your country or US state.</span>
             </li>
             <li>
               <span className="home-essential-dot home-essential-dot--awake" aria-hidden="true" />

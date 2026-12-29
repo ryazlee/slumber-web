@@ -23,6 +23,7 @@ export const SOCIAL_SUBNAV: { to: string; label: string; end?: boolean }[] = [
   { to: '/social/global', label: 'Leaderboards' },
   { to: '/social/clubs', label: 'Clubs' },
   { to: '/social/friends', label: 'Friends' },
+  { to: '/social/community', label: 'Community' },
 ];
 
 export const ADMIN_NAV_ITEM: PrimaryNavItem = {
