@@ -1,6 +1,6 @@
 export const termsMeta = {
   title: 'Terms of Service',
-  updated: 'December 22, 2026',
+  updated: 'December 29, 2026',
 };
 
 export const termsSections = [
@@ -33,7 +33,7 @@ export const termsSections = [
       'Sleep metrics pulled from Apple Health, Health Connect, or Google Health are tied to your device or account data. You can edit titles, notes, tags, and privacy settings, but the underlying sleep numbers come from the source you connected. Each wearable session is logged as an overnight or a nap from that source. You cannot change the kind yourself.',
       'You can also log sleep by hand when you have no wearable data. Manual logs appear in the feed and count toward your log streak. They do not count toward stats, Compare, personal records, leaderboards, club analytics, or challenge scoring.',
       'Dictate turns speech into text in notes and dreams. Slumber does not store a voice recording.',
-      'Photos come from your library, not the camera. Location on a post is an optional label you type, not GPS.',
+      'Photos come from your library, not the camera. Location on a post is an optional label you type, or one prefilled from a confirmed community place. It is not GPS.',
     ],
   },
   {
@@ -56,6 +56,7 @@ export const termsSections = [
       'Club analytics may summarize members\' wearable sleep, including private nights, as averages and similar stats. Last-night views are available to members; longer ranges may be Premium.',
       'Accepted members can use the club message board. Those messages are visible to other accepted members of that club.',
       'Owners and admins can invite people in-app or with a shareable link. You can leave a club; owners can delete it.',
+      'Regional communities are Slumber-run groups for a general place, not clubs you create. At launch the place is a country, or a US state in the United States. Confirming that place puts you in the community. Posts stay private unless you opt in to share them with the community. The grain can change later without changing those membership and sharing rules.',
     ],
   },
   {

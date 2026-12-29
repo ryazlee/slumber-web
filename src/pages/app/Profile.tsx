@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProfileHeroSkeleton from '../../components/ProfileHeroSkeleton';
 import SkeletonLoadingShell from '../../components/SkeletonLoadingShell';
@@ -17,6 +17,7 @@ import { useUserPosts } from '../../hooks/useUserPosts';
 import ProfileSleepCompatibility from '../../components/stats/ProfileSleepCompatibility';
 import { formatChallengeRecord, formatMins } from '../../lib/format';
 import { formatRoleList } from '../../lib/userRoles';
+import { supabase } from '../../lib/supabase';
 
 export default function Profile() {
   const { userId: routeUserId } = useParams<{ userId?: string }>();
@@ -44,9 +45,20 @@ export default function Profile() {
     : friendActionError
       ? 'Could not update friend request.'
       : null;
-  const canViewPosts = Boolean(
+  const [communityCanViewPosts, setCommunityCanViewPosts] = useState(false);
+  const friendsCanViewPosts = Boolean(
     profileQuery.data && (profileQuery.data.isOwnProfile || profileQuery.data.friendStatus === 'friends'),
   );
+  useEffect(() => {
+    let cancelled = false;
+    setCommunityCanViewPosts(false);
+    if (!profileUserId || friendsCanViewPosts) return;
+    void supabase.rpc('can_view_user_posts', { p_user_id: profileUserId }).then(({ data }) => {
+      if (!cancelled) setCommunityCanViewPosts(Boolean(data));
+    });
+    return () => { cancelled = true; };
+  }, [profileUserId, friendsCanViewPosts]);
+  const canViewPosts = friendsCanViewPosts || communityCanViewPosts;
   const {
     posts,
     loading: postsLoading,
@@ -232,7 +244,7 @@ export default function Profile() {
           emptyMessage={
             canViewPosts
               ? 'No posts yet.'
-              : 'Sleep posts are only visible to friends.'
+              : 'Sleep is still private. Add them as a friend, or wait until they share posts with their community.'
           }
         />
       </section>

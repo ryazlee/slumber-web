@@ -1,13 +1,13 @@
 export const privacyMeta = {
   title: 'Privacy Policy',
-  updated: 'December 20, 2026',
+  updated: 'December 29, 2026',
 };
 
 export const privacySections = [
   {
     heading: 'Overview',
     body: [
-      'Slumber is a social sleep-tracking app for iOS and Android. You log nights and naps from Apple Health, Health Connect, Google Health (optional), or manually, add context (notes, dreams, photos, tags), and share with friends you mutually approve. You can also join sleep clubs, compare with friends, see who you sleep most like, open a monthly recap, appear on optional leaderboards, and race in challenges.',
+      'Slumber is a social sleep-tracking app for iOS and Android. You log nights and naps from Apple Health, Health Connect, Google Health (optional), or manually, add context (notes, dreams, photos, tags), and share with friends you mutually approve. You can also join sleep clubs, confirm a general place to join a Slumber-run regional community, compare with friends, see who you sleep most like, open a monthly recap, appear on optional leaderboards, and race in challenges.',
       'An optional web companion lets signed-in users browse their feed, profile, stats, Compare, Leaderboards, Clubs, Friends, and challenges in a browser and leave kudos and comments. Sleep logging, health sync, contacts matching, auto-publish, the iPhone Home Screen widget, and most account and privacy settings stay in the mobile app.',
       'This policy describes what we collect through the Slumber mobile app and website, how we use it, and the choices you have.',
     ],
@@ -16,14 +16,15 @@ export const privacySections = [
     heading: 'Information we collect',
     body: [
       'Account information: email address (for email one-time-code / magic-link sign-in), username, profile photo, sleep goal, and optional profile and privacy settings. You can also sign in with Google. On iOS you can Sign in with Apple.',
-      'Sleep data you create: sleep duration, bed and wake times, sleep stages (when available from a wearable), hypnogram samples, titles, optional typed location labels (not GPS), vibes, tags, morning notes, dream journal entries, optional dream mood, and photos you attach to posts. Wearable source names (for example Apple Watch or Whoop) may be stored on a post when the health platform provides them. If you tap Lights out, in the app or on the iPhone Home Screen widget, that time stays on your device until the post is saved, and the post then stores that time and the seconds until recorded sleep. Slumber does not connect to wearable vendor accounts directly, except optional Google Health.',
+      'Sleep data you create: sleep duration, bed and wake times, sleep stages (when available from a wearable), hypnogram samples, titles, optional location labels (typed, or prefilled from a confirmed community place; not GPS), vibes, tags, morning notes, dream journal entries, optional dream mood, and photos you attach to posts. Wearable source names (for example Apple Watch or Whoop) may be stored on a post when the health platform provides them. If you tap Lights out, in the app or on the iPhone Home Screen widget, that time stays on your device until the post is saved, and the post then stores that time and the seconds until recorded sleep. Slumber does not connect to wearable vendor accounts directly, except optional Google Health.',
       'Manual sleep logs: when you log a night without wearable data, we store the times and duration you enter. Manual logs appear in your social feed but are excluded from competitive stats, personal records, leaderboards, club analytics, and challenge scoring.',
       'Offline drafts (on device): if you save a sleep post while offline, the draft (including any photos you attach) is stored temporarily in the app’s on-device storage until it syncs to our servers when you reconnect. Offline drafts are not visible to friends until sync succeeds.',
       'Apple Health data (with your permission): sleep duration and stage data read via HealthKit to populate wearable sleep logs. On iOS, background delivery can refresh last-night sleep so the Home Screen widget stays current and so auto-publish can run without opening the app. The iPhone Home Screen widget (iOS 17+) shows that cached night on your device and, when you tap Post sleep, publishes it with your Slumber session. You can also start or stop Lights out on that widget. Slumber only reads Health data you authorize; we do not write to HealthKit on your behalf.',
       'Health Connect data (Android, with your permission): sleep duration and stage data read via Health Connect to populate wearable sleep logs. Slumber only reads Health Connect data you authorize; we do not write sleep data back to Health Connect on your behalf.',
       'Google Health data (optional, with your permission): if you connect Google Health in Settings, we read sleep duration and stage data from your Google Health account via Google\'s API using the restricted scope googlehealth.sleep.readonly. OAuth refresh tokens are stored on our servers (never on your device) so we can fetch sleep on your behalf. Slumber only reads sleep data you authorize; we do not write sleep data to Google Health. See "Data protection" below for how we safeguard this data.',
       'Photos: you can pick images from your photo library for your avatar and sleep posts (stored in our file storage). Share cards can be saved back to your photo library if you choose. Slumber does not use the camera.',
-      'Social activity: friend relationships, friend-of-friend suggestions, comments, comment likes, kudos, sleep clubs, club membership and invites, sleep challenges, challenge progress, sleep buddy tags, notifications, invite links, and @mentions in notes, dreams, and comments.',
+      'Social activity: friend relationships, friend-of-friend suggestions, comments, comment likes, kudos, sleep clubs, club membership and invites, regional community membership, sleep challenges, challenge progress, sleep buddy tags, notifications, invite links, and @mentions in notes, dreams, and comments.',
+      'Community place (optional): if you open Social → Community in the app, Slumber may estimate a general place from your network address or device region so it can suggest a country, or a US state in the United States. That estimate is never a precise address, street, or live coordinate, and it is not saved unless you confirm a place. Confirming a place stores the place id you confirmed and puts you in that community. You can change or clear it later. Skipping leaves you out. The app still does not request device location permission.',
       'Contact hashes (optional, with your permission): if you use Find from contacts, we receive one-way SHA-256 hashes of emails and phone numbers from your address book (and hashes of your account email, and of a phone on your auth record if one exists). We never upload your raw address book. Slumber does not use phone numbers for sign-in.',
       'Push tokens (with your permission): if you allow notifications, we store a device push token so we can send alerts for social events, invites, and auto-publish confirmations.',
       'Safety and moderation: abuse reports you submit and block lists you maintain.',
@@ -87,7 +88,7 @@ export const privacySections = [
     heading: 'Who sees your data',
     body: [
       'We do not sell your personal information.',
-      'Friends: Slumber uses mutual friend requests. Both people must accept before either can see the other\'s posts. Your feed shows posts from accepted friends and your own posts.',
+      'Friends: Slumber uses mutual friend requests. Both people must accept before either can see the other\'s posts, unless that person opted in to share posts with a community you both belong to. Your feed shows posts from accepted friends and your own posts.',
       'Find from contacts (optional): hashes emails and phones on your device and checks whether matching Slumber accounts exist. Your address book is never uploaded. People who turn off Findable by contacts in Settings are excluded from matching.',
       'Post visibility: posts default to visible to friends. You can mark an individual post private (hidden from friends\' feeds; tagged sleep buddies can still open it). Offline drafts stay on your device only until they sync.',
       'Private nights and aggregates: marking a post private hides it from friends\' feeds and from Compare with friends. Wearable minutes from private nights can still count toward challenges, global and club leaderboards, and club analytics.',
@@ -96,6 +97,7 @@ export const privacySections = [
       'Sleep buddies: when you tag a friend on a post, they must accept before the tag appears to other viewers. Pending or accepted buddies can open a private post they were tagged on.',
       'Compare: you can put your wearable sleep next to selected friends (including from their profile, and on the website). Compare follows normal post visibility, so friends do not see your private nights there.',
       'Clubs: clubs are named groups independent of friendship. Joining a club does not unlock other members\' feed posts — you still need to be friends to see nights in the feed. Club analytics can aggregate accepted members\' wearable nights, including private posts, into averages and similar summaries. Last-night club analytics are available to members; longer ranges may be offered as Premium.',
+      'Regional communities: Slumber-run groups for a general place. At launch that place is a country, or a US state in the United States. A community is keyed by a place id and a grain, so the grain can change later. Confirming a place is how you join. Other members can see your username and send a friend request. They do not see a pin. Sleep posts stay private unless you turn on Share my posts with this community. Friend Feed stays friends plus you. Place confirm, share-posts opt-in, and leave stay in the app first. The website can show community-shared posts on a profile once that person has opted in.',
       'Leaderboards: any signed-in user can see Social → Leaderboards (usernames and wearable averages). You are included by default. You can opt out in Settings → Privacy → Appear on leaderboards. Club leaderboards among accepted members are separate and are not controlled by that global opt-out. Blocked users are excluded.',
       'Challenges: participants in a challenge you join can see challenge-related sleep contributions according to challenge rules. Wearable nights, including private posts, can count toward challenge scoring.',
       'Invite links: you can share friend, club, and challenge links. Logged-out web pages may show a limited preview (for example a username, or a non-private post title and sleep date). Accepting a link creates the relevant relationship.',
@@ -114,6 +116,7 @@ export const privacySections = [
       'Turn auto-publish on or off in Settings. When on, Slumber can create a friend-visible wearable post for last night as soon as health data is available (on iOS this may happen in the background).',
       'Edit or delete your own posts (including deleting an offline draft before it syncs).',
       'Appear on leaderboards, or opt out in Settings → Privacy.',
+      'Confirm, change, or clear a community place in the app, and share posts with that community or turn sharing off.',
       'Stay findable by hashed contacts, or turn Findable by contacts off (this clears your stored hashes).',
       'Block users. They are removed from your feed, search, leaderboards, and challenge interactions.',
       'Report posts for moderation review.',
