@@ -23,6 +23,7 @@ import AdminRolesPage from './pages/admin/AdminRolesPage';
 import AdminTagsPage from './pages/admin/AdminTagsPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminCommunityPage from './pages/admin/AdminCommunityPage';
+import AdminRegionalCommunitiesPage from './pages/admin/AdminRegionalCommunitiesPage';
 import AdminChallengesPage from './pages/admin/AdminChallengesPage';
 import AdminSlumberChallengesPage from './pages/admin/AdminSlumberChallengesPage';
 import AppEntry from './pages/app/AppEntry';
@@ -104,6 +105,7 @@ export default function App() {
           <Route path="reports" element={<AdminReportsPage />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="community" element={<AdminCommunityPage />} />
+          <Route path="communities" element={<AdminRegionalCommunitiesPage />} />
           <Route path="challenges" element={<AdminChallengesPage />} />
           <Route path="races" element={<AdminSlumberChallengesPage />} />
           <Route path="premium" element={<AdminPremiumPage />} />

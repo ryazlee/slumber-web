@@ -53,9 +53,12 @@ import {
   setAdminDrawingParticipant,
   fetchAdminClubs,
   fetchAdminClubRoster,
+  fetchAdminRegionalCommunities,
+  fetchAdminRegionalCommunityRoster,
   fetchAdminUserDetail,
   fetchAdminUserConnections,
   fetchCommunityMetrics,
+  fetchRegionalCommunityMetrics,
   fetchDataIssues,
   fetchSleepSources,
   fetchHealthMetrics,
@@ -66,6 +69,7 @@ import {
   type AnalyticsFilters,
   type TagDraft,
   type ChallengeListFilters,
+  type ClubListFilters,
   type DataIssueFilters,
   type SleepSourceFilters,
   type RoleDefinitionDraft,
@@ -583,6 +587,34 @@ export function useCommunityMetrics(enabled = true) {
     queryKey: queryKeys.admin.communityMetrics,
     queryFn: fetchCommunityMetrics,
     enabled,
+    ...adminQueryOptions,
+  });
+}
+
+export function useRegionalCommunityMetrics(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.admin.regionalCommunityMetrics,
+    queryFn: fetchRegionalCommunityMetrics,
+    enabled,
+    ...adminQueryOptions,
+  });
+}
+
+export function useAdminRegionalCommunities(filters: ClubListFilters, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.admin.regionalCommunities(filters),
+    queryFn: () => fetchAdminRegionalCommunities(filters),
+    enabled,
+    placeholderData: keepPreviousData,
+    ...adminQueryOptions,
+  });
+}
+
+export function useAdminRegionalCommunityRoster(communityId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.admin.regionalCommunityRoster(communityId ?? ''),
+    queryFn: () => fetchAdminRegionalCommunityRoster(communityId!),
+    enabled: Boolean(communityId),
     ...adminQueryOptions,
   });
 }

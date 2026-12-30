@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { useAdmin } from '../../context/AdminContext';
-import { useDailyActivity, useHealthMetrics } from '../../hooks/useAdmin';
+import { useDailyActivity, useHealthMetrics, useRegionalCommunityMetrics } from '../../hooks/useAdmin';
 import type { AnalyticsFilters, DailyActivityRow, HealthMetrics } from '../../lib/admin';
 import {
   ALL_TIME_START,
@@ -227,6 +227,8 @@ function activityRows(health: HealthMetrics): BarRow[] {
 
 export default function AdminShareSummary() {
   const { metrics } = useAdmin();
+  const communityQuery = useRegionalCommunityMetrics();
+  const community = communityQuery.data ?? null;
   const sheetRef = useRef<HTMLElement>(null);
   const [range, setRange] = useState<DateRange>(() => rangeForPreset('30'));
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
@@ -297,6 +299,7 @@ export default function AdminShareSummary() {
     { id: 'now-ratio', label: 'WAU / MAU', group: 'Right now', available: true },
     { id: 'now-friends', label: 'Friendships', group: 'Right now', available: metrics != null, reason: 'Still loading accounts' },
     { id: 'now-challenges', label: 'Active challenges', group: 'Right now', available: metrics != null, reason: 'Still loading accounts' },
+    { id: 'now-communities', label: 'Communities', group: 'Right now', available: community != null, reason: 'Needs community metrics' },
     { id: 'now-premium', label: 'Premium', group: 'Right now', available: metrics != null, reason: 'Still loading accounts' },
   ];
   const showNumbers = ['users', 'signups', 'posters', 'posts', 'comments', 'kudos', 'dreams'].some((id) => visible(id) && (id !== 'users' || metrics != null));
@@ -304,7 +307,8 @@ export default function AdminShareSummary() {
   const showNights = visible('bars-nights');
   const showApp = visible('bars-app');
   const showNow = ['now-wau', 'now-mau', 'now-ratio'].some(visible)
-    || (metrics != null && ['now-friends', 'now-challenges', 'now-premium'].some(visible));
+    || (metrics != null && ['now-friends', 'now-challenges', 'now-premium'].some(visible))
+    || (community != null && visible('now-communities'));
 
   const exportPng = async () => {
     const node = sheetRef.current;
@@ -574,6 +578,13 @@ export default function AdminShareSummary() {
                     label="Active challenges"
                     value={metrics.active_challenges}
                     sub={`${formatNumber(metrics.pending_challenges)} pending`}
+                  />
+                ) : null}
+                {community && visible('now-communities') ? (
+                  <AdminMetricCard
+                    label="Communities"
+                    value={community.communities}
+                    sub={`${formatNumber(community.members)} members · ${formatNumber(community.sharing_posts)} sharing posts`}
                   />
                 ) : null}
                 {metrics && visible('now-premium') ? (

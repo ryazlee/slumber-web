@@ -78,10 +78,13 @@ export const queryKeys = {
     topInviters: (range: { start: string; end: string }) =>
       ['admin', 'top-inviters', range.start, range.end] as const,
     communityMetrics: ['admin', 'community', 'metrics'] as const,
+    regionalCommunityMetrics: ['admin', 'regional-community', 'metrics'] as const,
     challenges: (filters: ChallengeListFilters) => ['admin', 'community', 'challenges', filters] as const,
     slumberChallenges: (filters: ChallengeListFilters) => ['admin', 'slumber-challenges', filters] as const,
     clubs: (filters: ClubListFilters) => ['admin', 'community', 'clubs', filters] as const,
     clubRoster: (clubId: string) => ['admin', 'community', 'club-roster', clubId] as const,
+    regionalCommunities: (filters: ClubListFilters) => ['admin', 'regional-community', 'list', filters] as const,
+    regionalCommunityRoster: (communityId: string) => ['admin', 'regional-community', 'roster', communityId] as const,
     dataIssues: (filters: DataIssueFilters) => ['admin', 'data-issues', filters] as const,
     sleepSources: (filters: SleepSourceFilters) => ['admin', 'sleep-sources', filters] as const,
     userDetail: (userId: string) => ['admin', 'user-detail', userId] as const,

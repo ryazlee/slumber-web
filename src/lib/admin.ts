@@ -230,6 +230,44 @@ export type CommunityMetrics = {
   pending_club_invites: number;
 };
 
+export type RegionalCommunityMetrics = {
+  communities: number;
+  members: number;
+  sharing_posts: number;
+  joined_7d: number;
+  banner_dismissed: number;
+  board_messages_7d: number;
+};
+
+export type AdminRegionalCommunityRow = {
+  id: string;
+  place_id: string;
+  label: string;
+  grain: string;
+  member_count: number;
+  sharing_posts: number;
+  active_members_7d: number;
+  board_messages_7d: number;
+  created_at: string;
+};
+
+export type AdminRegionalCommunityRosterMember = {
+  id: string;
+  username: string;
+  share_posts: boolean;
+  joined_at: string | null;
+  posts_7d: number;
+};
+
+export type AdminRegionalCommunityRoster = {
+  id: string;
+  place_id: string;
+  label: string;
+  grain: string;
+  created_at: string;
+  members: AdminRegionalCommunityRosterMember[];
+};
+
 export type AdminChallengeParticipant = {
   id: string;
   username: string;
@@ -1171,6 +1209,36 @@ export async function fetchCommunityMetrics(): Promise<CommunityMetrics> {
   const { data, error } = await supabase.rpc('admin_get_community_metrics');
   if (error) throw error;
   return data as CommunityMetrics;
+}
+
+export async function fetchRegionalCommunityMetrics(): Promise<RegionalCommunityMetrics> {
+  const { data, error } = await supabase.rpc('admin_get_regional_community_metrics');
+  if (error) throw error;
+  return data as RegionalCommunityMetrics;
+}
+
+export async function fetchAdminRegionalCommunities(
+  filters: ClubListFilters = {},
+): Promise<PaginatedResult<AdminRegionalCommunityRow>> {
+  const pageSize = resolvePageSize(filters.pageSize, filters.limit, 25);
+  const page = filters.page ?? 0;
+  const { data, error } = await supabase.rpc('admin_list_regional_communities', {
+    p_limit: pageSize,
+    p_offset: resolvePageOffset(page, pageSize),
+    ...adminGridRpcArgs(filters),
+  });
+  if (error) throw error;
+  return parsePaginatedResult<AdminRegionalCommunityRow>(data);
+}
+
+export async function fetchAdminRegionalCommunityRoster(
+  communityId: string,
+): Promise<AdminRegionalCommunityRoster> {
+  const { data, error } = await supabase.rpc('admin_get_regional_community_roster', {
+    p_community_id: communityId,
+  });
+  if (error) throw error;
+  return data as AdminRegionalCommunityRoster;
 }
 
 export async function fetchAdminChallenges(

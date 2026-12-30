@@ -6,6 +6,7 @@ import {
   useAdminTagSuggestions,
   useDailyActivity,
   useHealthMetrics,
+  useRegionalCommunityMetrics,
   useTopInviters,
 } from '../../hooks/useAdmin';
 import { useAdminDevThreads } from '../../hooks/useAdminDevMessages';
@@ -243,6 +244,7 @@ export default function AdminHealthSnapshot() {
   const [range, setRange] = useState<DateRange>(() => rangeForPreset('today'));
   const preset = healthPresetForRange(range);
   const healthQuery = useHealthMetrics(range);
+  const communityQuery = useRegionalCommunityMetrics();
   const invitersQuery = useTopInviters(range);
   const suggestionsQuery = useAdminTagSuggestions();
   const threadsQuery = useAdminDevThreads();
@@ -435,6 +437,21 @@ export default function AdminHealthSnapshot() {
           sub: `${formatNumber(metrics.pending_challenges)} pending`,
           to: '/admin/challenges',
         },
+      );
+    }
+    if (communityQuery.data) {
+      cards.push(
+        {
+          key: 'communities',
+          label: 'Communities',
+          value: communityQuery.data.communities,
+          sub: `${formatNumber(communityQuery.data.members)} members · ${formatNumber(communityQuery.data.sharing_posts)} sharing posts`,
+          to: '/admin/communities',
+        },
+      );
+    }
+    if (metrics) {
+      cards.push(
         {
           key: 'premium',
           label: 'Premium',
@@ -445,7 +462,7 @@ export default function AdminHealthSnapshot() {
       );
     }
     return cards;
-  }, [health, metrics, wauMau]);
+  }, [communityQuery.data, health, metrics, wauMau]);
 
   return (
     <div className="admin-home admin-analytics-panel">

@@ -53,6 +53,7 @@ npm install && npm run dev
 | `/challenge/join/:token` | Partial | Open challenge join landing (legacy path; still works, but GHP serves HTTP 404 so previews need the Cloudflare worker or `/open/`) |
 | `/club/:clubId/invite/:token` | Partial | Club invite landing |
 | `/admin` | OTP / Google + admin role | Health snapshot, people insights, notify, campaigns, moderation, delete accounts |
+| `/admin/communities` | Admin | Regional community metrics: members, sharing, 7-day joins and board posts, roster by place |
 | `/admin/campaigns` | Admin | In-app campaign prompts (challenge, message, or link — image + popup + header + banner + inbox). Challenge campaigns link an existing open-link challenge; promo dates are independent of the challenge window |
 | `/admin/races` | Admin | Create / edit / Start / End official Slumber-hosted challenges (races and drawings; not tied to a campaign). Drawing Entries is a searchable, paginated roster; the dialog scrolls so Grant stays reachable |
 
